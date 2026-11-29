@@ -189,6 +189,10 @@ TEXT_FIX['לִבּ֑/ו'] = 'לִבּ֑/וֹ'   # 전 2:22 접미사 와우에 �
 TEXT_FIX['כָּרְמִ֥/י'] = 'כַּרְמִ֥/י'   # 아 8:12 카메츠로 적힌 כַּרְמִי (1:6과 같게, 카르미)
 TEXT_FIX['קְוּצּוֹתָי/ו֙'] = 'קְוֻּצּוֹתָי/ו֙'   # 아 5:11 와우에 키부츠가 빠짐 (5:2와 같게, 케부초타브)
 TEXT_FIX['חַיֶּֽי/ה'] = 'חַיֶּֽי/הָ'   # 잠 31:12 3여단 접미사의 카메츠가 빠짐 (하예하, WLC도 특이 철자로 표시)
+TEXT_FIX['מִשְׁל֣וֹח'] = 'מִשְׁל֣וֹחַ'   # 사 11:14 끝 파타가 빠짐 (미쉴로아흐)
+TEXT_FIX['סֹחֲרֶ֨י/ה֙'] = 'סֹחֲרֶ֨י/הָ֙'   # 사 23:8 3여단 접미사의 카메츠가 빠짐 (소하레하)
+TEXT_FIX['קוָֹֽ/י'] = 'קֹוָֽ/י'   # 사 49:23 홀렘이 자음 와우에 겹쳐 찍힘 (코바이)
+TEXT_FIX['בָּ֣מֳותֵי'] = 'בָּ֣מֳתֵי'   # 사 58:14 케티브의 와우가 남음 (14:14와 같게, 보모테)
 O_LEMMA_SID = {'H8328'}
 HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
@@ -247,6 +251,8 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                     force[start + j + 1] = 'o'                                # תָעָבְדֵם (토오브뎀)
             elif (conj in 'pqrs' or stem in 'Npt') and first_qs is not None:  # 분사·완료·니팔·피엘·히트파엘의 긴 카메츠: מְשָׁרְתוֹ, הִמָּכְרוֹ, לְשָׁרְתוֹ
                 force[start + first_qs] = 'a'
+            if conj == 'p' and code[3:6] == '3fs' and len(L) > 1 and L[-1]['c'] == 'ת' and pron.SHEVA in L[-1]['m'] and pron.QAMETS in L[-2]['m']:
+                force[start + len(L) - 1] = '-'                               # 휴지형 3여단 완료 + 접미사: בִּעֲתָתְנִי (비아타트니, 사 21:4)
             if conj in 'pqrs':
                 keep_long = True
         elif code[0] in 'NA' and sid:
@@ -254,6 +260,8 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 force[start] = 'o'
                 if len(L) > 2 and 1 in qs and (pron.DAGESH in L[2]['m'] or sid == 'H168'):   # 겹자음 앞 닫힌 음절도 o: קָטָנִּי (코토니, 왕상 12:10), בְאָהָלְךָ (베오홀카, 시 61:5)
                     force[start + 1] = 'o'
+            elif sid in O_LEMMA_SID and qs and qs[0] == 0:                    # 복수도 o: מִשָּׁרָשָׁיו (미쇼라샤브, 사 11:1)
+                force[start] = 'o'
             elif first_qs is not None and (lemma_has_o(sid, L, first_qs) or sid in O_LEMMA_SID):
                 force[start + first_qs] = 'o'                                 # 표제어가 o인 명사: אָבְנַיִם (오브나임)
             elif aram and first_qs is not None and lemma_has_qamets(sid, L, first_qs):
@@ -380,6 +388,11 @@ def to_translation_ref(book, c, v):
             return 7, v + 1
         if c == 10:
             return (9, 38) if v == 1 else (10, v - 1)
+    if book == 'Isa':   # 히브리어 8:23이 번역본 9:1이고 9장은 한 칸씩, 64장도 한 칸씩 밀린다 (63:19 뒷부분은 HE_SPLIT)
+        if (c, v) == (8, 23):
+            return 9, 1
+        if c in (9, 64):
+            return c, v + 1
     if book == 'Song' and c == 7:   # 히브리어 7:1이 번역본 6:13이고 7장은 한 칸씩 당겨진다
         return (6, 13) if v == 1 else (7, v - 1)
     if book == 'Eccl':  # 히브리어 4:17이 번역본 5:1이고 5장은 한 칸씩 밀린다
@@ -404,6 +417,10 @@ PS_TITLE.update({51: 2, 52: 2, 54: 2, 60: 2})
 NO_ORIGINAL = {(16, 7): [68]}
 
 
+# 히브리어 한 절이 번역본 두 절에 걸친 곳: (앞 절에 남는 단어 수, 뒷부분이 가는 번역본 장·절)
+HE_SPLIT = {('Isa', 63, 19): (9, (64, 1))}   # לוּא קָרַעְתָּ 부터 번역본 64:1
+
+
 def parse_hebrew(src, ch):
     if src not in HEB_ROOTS:
         HEB_ROOTS[src] = ET.parse(RAW / src).getroot()
@@ -412,7 +429,8 @@ def parse_hebrew(src, ch):
         osis = vs.get('osisID').split('.')
         he_ch, he_v = int(osis[1]), int(osis[2])
         v_ch, v_n = to_translation_ref(osis[0], he_ch, he_v)
-        if v_ch != ch:
+        n_head, rest = HE_SPLIT.get((osis[0], he_ch, he_v), (None, None))
+        if v_ch != ch and not (rest and rest[0] == ch):
             continue
         words, ketiv = [], None
         for el in vs:
@@ -432,7 +450,12 @@ def parse_hebrew(src, ch):
                 if aram:
                     words[-1]['note'] = '아람어입니다. ' + words[-1]['note']
                 ketiv = None
-        if (v_ch, v_n) != (he_ch, he_v):
+        if rest and rest[0] == ch:
+            words, v_n = words[n_head:], rest[1]
+            words[0]['note'] = f'히브리어 성경에서는 {he_ch}:{he_v}절 뒷부분입니다. 번역본과 절 번호가 다릅니다.'
+        elif rest:
+            words = words[:n_head]
+        elif (v_ch, v_n) != (he_ch, he_v):
             words[0]['note'] = f'히브리어 성경에서는 {he_ch}:{he_v}절입니다. 번역본과 절 번호가 다릅니다.'
         for w in words:
             w.pop('_ctx', None)
@@ -495,12 +518,18 @@ def parse_greek(src, ch):
     return verses
 
 
+# 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2)
+KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2}
+
+
 def side_text(name, book, ch):
     d = json.loads((RAW / f'{name}-{book}-{ch}.json').read_text(encoding='utf-8'))
     out = {v['verse']: v['text'].strip() for v in d['verses']}
     if (name, book, ch) == ('korean', 19, 72) and 20 not in out:   # 개역한글 시편 72:20이 19절에 붙어 있다
         out[19], out[20] = (x.strip() for x in out[19].split('이새의 아들', 1))
         out[20] = '이새의 아들 ' + out[20]
+    if name == 'korean' and (book, ch) in KO_MERGED:
+        out[KO_MERGED[book, ch]] = f'({KO_MERGED[book, ch] - 1}절과 합쳐 번역됨)'
     if (name, book, ch) == ('korean', 22, 6) and not out[13].startswith('돌아오고'):   # getBible 개역한글 아가 6:13은 앞 절반이 빠져 있다 (대한성서공회본은 6:13~14로 나눔)
         out[13] = '돌아오고 돌아오라 술람미 여자야 돌아오고 돌아오라 우리로 너를 보게 하라 ' + out[13]
     return out
@@ -545,6 +574,8 @@ PARTS = [
     {'file': 'pro-01-31', 'title': '잠언 1~31장', 'name': '잠언', 'book': 20, 'lang': 'he', 'chs': range(1, 32), 'parse': parse_hebrew, 'src': 'Prov.xml'},
     {'file': 'ecc-01-12', 'title': '전도서 1~12장', 'name': '전도서', 'book': 21, 'lang': 'he', 'chs': range(1, 13), 'parse': parse_hebrew, 'src': 'Eccl.xml'},
     {'file': 'sng-01-08', 'title': '아가 1~8장', 'name': '아가', 'book': 22, 'lang': 'he', 'chs': range(1, 9), 'parse': parse_hebrew, 'src': 'Song.xml'},
+    {'file': 'isa-01-39', 'title': '이사야 1~39장', 'name': '이사야', 'book': 23, 'lang': 'he', 'chs': range(1, 40), 'parse': parse_hebrew, 'src': 'Isa.xml'},
+    {'file': 'isa-40-66', 'title': '이사야 40~66장', 'name': '이사야', 'book': 23, 'lang': 'he', 'chs': range(40, 67), 'parse': parse_hebrew, 'src': 'Isa.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
