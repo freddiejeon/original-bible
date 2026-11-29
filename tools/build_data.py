@@ -118,7 +118,8 @@ def strip_marks(t):
 
 # OSHB에서 형태 부호와 표제어 수가 맞지 않는 곳: 삿 8:24 מִכֶּם, 13:14 צִוִּיתִיהָ, 21:24 הַהִיא
 OSHB_FIX = {('HR/Sp2mp', 'm/4480 a'): ('HR/Sp2mp', '4480 a'), ('HVpp1cs/Pp3fs', '6680'): ('HVpp1cs/Sp3fs', '6680'),
-            ('HTd/Sp3fs', 'd/1931'): ('HTd/Pp3fs', 'd/1931')}
+            ('HTd/Sp3fs', 'd/1931'): ('HTd/Pp3fs', 'd/1931'),
+            ('HC/R', 'c/408'): ('HC/R', 'c/413'), ('HC/Tn', 'c/413'): ('HC/Tn', 'c/408')}   # 렘 51:3 וְאֶל 과 וְאַל 의 표제어가 뒤바뀜
 
 
 # WLC·OSHB 부호가 틀린 곳: 왕하 18:27 מימֵי (모음 빠진 케레, 메메), 대상 3:1 דָויִד (요드 밑 히렉, 다비드),
@@ -193,8 +194,10 @@ TEXT_FIX['מִשְׁל֣וֹח'] = 'מִשְׁל֣וֹחַ'   # 사 11:14 끝 �
 TEXT_FIX['סֹחֲרֶ֨י/ה֙'] = 'סֹחֲרֶ֨י/הָ֙'   # 사 23:8 3여단 접미사의 카메츠가 빠짐 (소하레하)
 TEXT_FIX['קוָֹֽ/י'] = 'קֹוָֽ/י'   # 사 49:23 홀렘이 자음 와우에 겹쳐 찍힘 (코바이)
 TEXT_FIX['בָּ֣מֳותֵי'] = 'בָּ֣מֳתֵי'   # 사 58:14 케티브의 와우가 남음 (14:14와 같게, 보모테)
+TEXT_FIX['וְ/נִקְוּ֨וּ'] = 'וְ/נִקְו֨וּ'   # 렘 3:17 자음 와우에 점이 겹쳐 찍힘 (베니크부)
+TEXT_FIX['יְכָונְיָ֨ה'] = 'יְכָנְיָ֨ה'   # 렘 27:20 케티브의 와우가 남음 (24:1과 같게, 예콘야)
 O_LEMMA_SID = {'H8328'}
-HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542'}
+HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
 
 
@@ -253,6 +256,8 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 force[start + first_qs] = 'a'
             if conj == 'p' and code[3:6] == '3fs' and len(L) > 1 and L[-1]['c'] == 'ת' and pron.SHEVA in L[-1]['m'] and pron.QAMETS in L[-2]['m']:
                 force[start + len(L) - 1] = '-'                               # 휴지형 3여단 완료 + 접미사: בִּעֲתָתְנִי (비아타트니, 사 21:4)
+            if conj in 'pq' and code[3:6] == '1cp' and len(L) > 3 and L[-2]['c'] == 'נ' and pron.SHEVA in L[-3]['m'] and pron.QAMETS in L[-4]['m']:
+                force[start + len(L) - 3] = '-'                               # 휴지형 1복 완료: נוֹשָׁעְנוּ (노샤누, 렘 8:20), שֻׁדָּדְנוּ (슈다드누)
             if conj in 'pqrs':
                 keep_long = True
         elif code[0] in 'NA' and sid:
@@ -270,6 +275,8 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 keep_long = True                                              # הָעָם־ 은 그대로 (하암)
         elif code[0] == 'D' and sid in HATUF_SID and qs and qs[0] == 0:      # 부사: אָמְנָם (옴남)
             force[start] = 'o'
+        if code[0] == 'D' and sid == 'H3119':                                 # 부사 יוֹמָם־ 은 그대로 (요맘, 렘 33:20)
+            keep_long = True
         if code[0] == 'R' and code[1:2] == 'd' and k + 1 < nseg:               # 전치사+관사 뒤 요드 슈와: בַּיְאֹר (바예오르)
             nl = pron._he_letters(pieces[k + 1])
             if nl and nl[0]['c'] == 'י' and pron.SHEVA in nl[0]['m']:
@@ -393,6 +400,11 @@ def to_translation_ref(book, c, v):
             return 9, 1
         if c in (9, 64):
             return c, v + 1
+    if book == 'Jer':   # 히브리어 8:23이 번역본 9:1이고 9장은 한 칸씩 밀린다
+        if (c, v) == (8, 23):
+            return 9, 1
+        if c == 9:
+            return 9, v + 1
     if book == 'Song' and c == 7:   # 히브리어 7:1이 번역본 6:13이고 7장은 한 칸씩 당겨진다
         return (6, 13) if v == 1 else (7, v - 1)
     if book == 'Eccl':  # 히브리어 4:17이 번역본 5:1이고 5장은 한 칸씩 밀린다
@@ -435,20 +447,25 @@ def parse_hebrew(src, ch):
         words, ketiv = [], None
         for el in vs:
             tag = el.tag.split('}')[1]
-            if tag == 'seg' and words and el.get('type') == 'x-maqqef':
+            if tag == 'seg' and words and el.get('type') == 'x-maqqef' and el.get('subType') != 'x-ketiv':
                 words[-1]['t'] += el.text
                 set_pron(words[-1], maqqef=True)
             elif tag == 'w' and el.get('type') == 'x-ketiv':
                 ketiv = ''.join(el.itertext()).replace('/', '')   # 기록된 글자. 읽는 형태(케레)를 본문에 쓴다
             elif tag == 'w':
                 words.append(hebrew_word(el))
-            elif tag == 'note' and el.get('type') == 'variant' and ketiv:
-                for w in el.iter(OSIS + 'w'):
-                    words.append(hebrew_word(w))
-                aram = words[-1].get('note') == ARAM_NOTE
-                words[-1]['note'] = f'기록된 글자(케티브)는 {ketiv}이고, 본문에는 읽는 형태(케레)를 보여 줍니다.'
-                if aram:
-                    words[-1]['note'] = '아람어입니다. ' + words[-1]['note']
+            elif tag == 'note' and el.get('type') == 'variant':
+                if ketiv:
+                    ketiv = el.find(OSIS + 'catchWord').text.replace('/', '')   # 두 단어로 나뉜 케티브도 다 담는다
+                qere = [hebrew_word(w) for w in el.iter(OSIS + 'w')]
+                words += qere
+                old = words[-1].get('note')
+                if not qere:
+                    note = f'이 단어 뒤에 기록된 글자(케티브) {ketiv}는 읽지 않으므로 본문에 넣지 않았습니다.'
+                    words[-1]['note'] = f'{old} {note}' if old else note
+                else:
+                    note = f'기록된 글자(케티브)는 {ketiv}이고, 본문에는 읽는 형태(케레)를 보여 줍니다.' if ketiv else '기록된 글자(케티브)에는 없고 읽을 때(케레)만 넣는 단어입니다.'
+                    words[-1]['note'] = '아람어입니다. ' + note if old == ARAM_NOTE else note
                 ketiv = None
         if rest and rest[0] == ch:
             words, v_n = words[n_head:], rest[1]
@@ -518,8 +535,8 @@ def parse_greek(src, ch):
     return verses
 
 
-# 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2)
-KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2}
+# 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2)
+KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2}
 
 
 def side_text(name, book, ch):
@@ -576,6 +593,8 @@ PARTS = [
     {'file': 'sng-01-08', 'title': '아가 1~8장', 'name': '아가', 'book': 22, 'lang': 'he', 'chs': range(1, 9), 'parse': parse_hebrew, 'src': 'Song.xml'},
     {'file': 'isa-01-39', 'title': '이사야 1~39장', 'name': '이사야', 'book': 23, 'lang': 'he', 'chs': range(1, 40), 'parse': parse_hebrew, 'src': 'Isa.xml'},
     {'file': 'isa-40-66', 'title': '이사야 40~66장', 'name': '이사야', 'book': 23, 'lang': 'he', 'chs': range(40, 67), 'parse': parse_hebrew, 'src': 'Isa.xml'},
+    {'file': 'jer-01-25', 'title': '예레미야 1~25장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(1, 26), 'parse': parse_hebrew, 'src': 'Jer.xml'},
+    {'file': 'jer-26-52', 'title': '예레미야 26~52장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(26, 53), 'parse': parse_hebrew, 'src': 'Jer.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 

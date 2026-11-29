@@ -104,7 +104,7 @@ def call(messages, model, key):
     body = json.dumps({'model': model, 'messages': messages, 'temperature': 0.2,
                        'response_format': {'type': 'json_object'}}).encode('utf-8')
     req = urllib.request.Request(API_URL, data=body, headers={
-        'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'X-Title': 'original-bible-gloss'})
+        'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=300) as r:
         res = json.loads(r.read().decode('utf-8'))
     text = res['choices'][0]['message']['content'].strip()

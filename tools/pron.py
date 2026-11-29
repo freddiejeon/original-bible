@@ -118,6 +118,8 @@ def hebrew(word, info=None, force=None):
                 return hebrew(word[:word.index('י')] + 'אלֹהִים')
             return hebrew(word[:word.index('י')]) + hebrew('אֱלֹהִים')
         prefix = hebrew(word[:word.index('י')]) if n > 4 else []
+        if n == 5 and L[0]['c'] == 'ה':                             # 의문사 הַיהוָה (하도나이, 렘 8:19)
+            prefix = hebrew('הַב')[:2]
         rest = [('C', 'd', 'd'), ('V', 'o', ['o']), ('C', 'n', 'n'), ('V', 'a', ['a']), ('V', 'i', ['i'])]
         return prefix + rest if prefix and prefix[-1][1] == 'a' else prefix + [('V', 'a', ['a'])] + rest
     # 1단계: 글자별 역할 판별 (모음 문자, 묵음)
@@ -160,9 +162,11 @@ def hebrew(word, info=None, force=None):
                 x['silent'] = True
                 x['v'] = None
         elif c == 'י' and i and not x['v'] and SHEVA not in m and DAGESH not in m and prev:
-            if (prev['m'] & {HIRIQ, TSERE, SEGOL} or prev['c'] == 'א' and not prev['m'] and HIRIQ in L[i - 2]['m']) and not (i + 1 < n and L[i + 1]['c'] == 'ו' and HOLAM in L[i + 1]['m']):   # 모음 문자 요드. שֵׂיוֹ (세요)는 자음
+            if (prev['m'] & {HIRIQ, TSERE, SEGOL} or prev['c'] == 'א' and not prev['m'] and L[i - 2]['m'] & {HIRIQ, SEGOL}) and not (i + 1 < n and L[i + 1]['c'] == 'ו' and HOLAM in L[i + 1]['m']):   # 모음 문자 요드. שֵׂיוֹ (세요)는 자음
                 x['silent'] = True
             elif QAMETS in prev['m'] and i == n - 2 and L[i + 1]['c'] == 'ו' and not L[i + 1]['m'] & {DAGESH, HOLAM}:  # -ָיו = -av (הָיוֹ 는 하요)
+                x['silent'] = True
+            elif prev['c'] == 'י' and prev['m'] >= {DAGESH, QAMETS} and i == n - 2 and L[i + 1]['c'] == 'ה' and not L[i + 1]['m']:   # 겹쳐 적은 요드: יִרְאִיָּיה (이르이야, 렘 37:13)
                 x['silent'] = True
         elif c == 'ה' and i == n - 1 and not x['v'] and DAGESH not in m:
             x['silent'] = True
@@ -459,6 +463,9 @@ if __name__ == '__main__':
         (lambda w: hebrew(w, force={0: 'o'}), 'מָשְׁזָר', 'moshzar', '모쉬자르'),
         (lambda w: hebrew(w, force={0: 'o', 1: 'o'}), 'תָעָבְדֵם', "to'ovdem", '토오브뎀'),
         (lambda w: hebrew(w, force={0: 'o'}), 'חָכְמָה', 'chokhma', '호크마'),
+        # 예레미야: 의문사 + יהוה, 세골 뒤 묵음 알레프와 요드, 겹쳐 적은 요드, 힌트(휴지형 1복)
+        (hebrew, 'הַיהוָה', 'hadonai', '하도나이'), (hebrew, 'תִמָּצֶאינָה', 'timatsena', '티마체나'), (hebrew, 'יִרְאִיָּיה', "yir'iya", '이르이야'),
+        (lambda w: hebrew(w, force={3: '-'}), 'נוֹשָׁעְנוּ', 'noshanu', '노샤누'),
         # 시편: 요드 밑 숨은 파타, 체레 뒤 יהוִה, 휴지형 니팔 1복, 휴지형 3여단 + 1단 접미사, 힌트(겹자음 명령형, 아합 접미사, 관계사 뒤 요드)
         (hebrew, 'הוֹפִֽיַע', 'hofia', '호피아'),
         (hebrew, 'וְלֵיהוִה', 'velelohim', '벨렐로힘'),
