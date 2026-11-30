@@ -70,7 +70,7 @@ def hebrew_morph(code, aram=False):
         kind = rest[0]
         if kind == 'p':
             return '고유명사', [x for x in (H_G.get(rest[1:2]), H_N.get(rest[2:3])) if x]
-        label = {'c': '명사', 'g': '민족 명사'}[kind]
+        label = {'c': '명사', 'g': '민족 명사', 'x': '명사'}[kind]   # x: 단 5:25~28 메네·데겔·베레스
         return label, [x for x in (H_G.get(rest[1:2]), H_N.get(rest[2:3]), H_S.get(rest[3:4])) if x]
     if pos == 'A':
         return H_ADJ[rest[0]], [x for x in (H_G.get(rest[1:2]), H_N.get(rest[2:3]), H_S.get(rest[3:4])) if x]
@@ -99,6 +99,7 @@ def load_js_dict(path, var):
 
 
 LEX_HE = load_js_dict(RAW / 'heb.js', 'strongsHebrewDictionary')
+LEX_HE['H6211b'] = {'lemma': 'עֲשַׂב', 'strongs_def': 'grass', 'kjv_def': 'grass.'}   # 스트롱 H6211 은 좀(עָשׁ)과 아람어 풀(עֲשַׂב)을 함께 묶음 (단 4:15)
 LEX_GR = load_js_dict(RAW / 'grc.js', 'strongsGreekDictionary')
 used, missing = {}, {}
 
@@ -117,7 +118,12 @@ def strip_marks(t):
 
 
 # OSHB에서 형태 부호와 표제어 수가 맞지 않는 곳: 삿 8:24 מִכֶּם, 13:14 צִוִּיתִיהָ, 21:24 הַהִיא
-OSHB_FIX = {('HR/Ncmsc', 'k/7080'): ('HR/Vqc', 'k/7080'),   # 겔 21:23 כִּקְסָם־ (키크솜, 케티브 כקסום)
+OSHB_FIX = {('AT', '1768'): ('ATr', '1768'), ('APf3bs', '1768'): ('ATr', '1768'), ('APf3cs', '1768'): ('ATr', '1768'),   # 다니엘 관계사 דִּי 의 부호가 빠지거나 다름
+            ('APfxcs', '1768'): ('ATr', '1768'), ('APrxcs', '1768'): ('ATr', '1768'), ('AAafsa', '1768'): ('AC', '1768'),   # 단 4:26(아람어 4:23) דִּי 는 접속사
+            ('AC/R/Sp1cs', 'c/m/4481'): ('AC/R/Sp1cs', 'c/4481'), ('AR/To', 'l'): ('AR/Sp2ms', 'l'),   # 단 3:29 וּמִנִּי, 4:25 לָךְ
+            ('ANcfsd/Td', '6925'): ('AR/Sp3fs', '6925'),   # 단 7:7 קָדָמַיהּ (그 앞에)
+            ('HNcmsc/Sp1cs', '5975'): ('HNcmsc/Sp1cs', '5977'), ('HNcmsc/Sp2ms', '5975'): ('HNcmsc/Sp2ms', '5977'),   # 단 8:17·10:11·11:1 명사 עֹמֶד (옴디, 옴데카)
+            ('HR/Ncmsc', 'k/7080'): ('HR/Vqc', 'k/7080'),   # 겔 21:23 כִּקְסָם־ (키크솜, 케티브 כקסום)
             ('HR/Sp2mp', 'm/4480 a'): ('HR/Sp2mp', '4480 a'), ('HVpp1cs/Pp3fs', '6680'): ('HVpp1cs/Sp3fs', '6680'),
             ('HTd/Sp3fs', 'd/1931'): ('HTd/Pp3fs', 'd/1931'),
             ('HC/R', 'c/408'): ('HC/R', 'c/413'), ('HC/Tn', 'c/413'): ('HC/Tn', 'c/408')}   # 렘 51:3 וְאֶל 과 וְאַל 의 표제어가 뒤바뀜
@@ -160,7 +166,7 @@ def hebrew_word(el):
                 seg['name'], seg['ko'] = H_PREFIX[lem]
                 glosses.append(seg['ko'])
             else:
-                sid = 'H' + re.match(r'\+?(\d+)', lem).group(1)
+                sid = 'H6211b' if lem == '6211 b' else 'H' + re.match(r'\+?(\d+)', lem).group(1)
                 seg['sid'] = sid
                 seg['ko'] = lex_entry(sid, LEX_HE)
                 glosses.append(seg['ko'])
@@ -202,6 +208,9 @@ TEXT_FIX['חכּ֖/וֹ'] = 'חִכּ֖/וֹ'   # 애 4:4 히렉이 빠짐 (히�
 TEXT_FIX['הָיתָ֣ה'] = 'הָיְתָ֣ה'   # 겔 21:12(히브리어 21:17) 슈와가 빠짐 (읽기는 그대로 하이타)
 TEXT_FIX['וּ/מֵ/הֳ/עֲזָרָ֨ה'] = 'וּ/מֵ/הָ/עֲזָרָ֨ה'   # 겔 43:14 정관사 카메츠가 하텝 카메츠로 적힘 (우메하아자라)
 TEXT_FIX['לֶ/אֱכָול'] = 'לֶ/אֱכָל'   # 겔 44:3 케티브의 와우가 남음 (레에콜)
+TEXT_FIX['שַׁוִּ֗יְו'] = 'שַׁוִּ֗יו'   # 단 5:21 שַׁוִּיְו 요드에 남은 슈와 (3:28 שַׁנִּיו 처럼, 샤비브)
+TEXT_FIX['שְׁלִ֖יַחַ'] = 'שְׁלִ֖יחַ'   # 단 5:24 숨은 파타가 요드에도 찍힘 (셸리아흐)
+TEXT_FIX['אַרְיָותָ֑/א'] = 'אַרְיָוָתָ֑/א'   # 단 6:12 와우에 카메츠가 빠짐 (6:7과 같게, 아르야바타)
 O_LEMMA_SID = {'H8328'}
 HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548', 'H8270', 'H6904'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
@@ -244,6 +253,9 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 force[start + first_qs] = 'o'
             elif stem == 'q' and conj == 'v' and qs and qs[0] == 0 and len(L) > 1 and pron.DAGESH in L[1]['m']:
                 force[start] = 'o'                                            # 겹자음 동사 명령형: חָנֵּנִי (호네니, 시 4:1)
+            elif aram and stem in 'mMPuL' and conj in 'iwhjvcrsp':             # 아람어 줄기 부호는 히브리어와 다름: מִתְעָרְבִין (미트아레빈, 단 2:43)
+                if first_qs is not None:
+                    force[start + first_qs] = 'a'
             elif stem in 'mM' and first_qs is not None:                       # 포엘 분사: מְלָשְׁנִי (멜로셰니, 시 101:5)
                 force[start + first_qs] = 'o'
             elif stem == 'j' and qs and qs[0] == 0:                           # 페알랄: יָפְיָפִיתָ (요프야피타, 시 45:2)
@@ -275,7 +287,7 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                     force[start + 1] = 'o'
             elif sid in O_LEMMA_SID and qs and qs[0] == 0:                    # 복수도 o: מִשָּׁרָשָׁיו (미쇼라샤브, 사 11:1)
                 force[start] = 'o'
-            elif first_qs is not None and (lemma_has_o(sid, L, first_qs) or sid in O_LEMMA_SID):
+            elif first_qs is not None and (lemma_has_o(sid, L, first_qs) and sid != 'H4070' or sid in O_LEMMA_SID):   # H4070 은 מְדָר 이기도 함: מְדָרְהוֹן (메다레혼, 단 2:11)
                 force[start + first_qs] = 'o'                                 # 표제어가 o인 명사: אָבְנַיִם (오브나임)
             elif aram and first_qs is not None and lemma_has_qamets(sid, L, first_qs):
                 force[start + first_qs] = 'a'                                 # 아람어 표제어의 긴 카메츠: מָרָדְתָּא (마라드타)
@@ -303,6 +315,12 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 force[start + len(L)] = 'e'
         if aram and sid == 'H6925' and qs:                                 # 아람어 קֳדָם־ (코담)
             force[start + qs[-1]] = 'a'
+            if qs[0] == 0 and len(qs) > 1:                                  # 하텝 대신 카메츠: קָֽדָמַי (코다마이, 단 2:9)
+                force[start + qs[0]] = 'o'
+        if aram and sid == 'H6903' and qs and qs[0] == 0:                  # קֳבֵל + 접미사: לְקָבְלָךְ (레코블라크, 단 2:31)
+            force[start] = 'o'
+        if sid in ('H1095', 'H1096', 'H1112', 'H1113'):                    # 벨드사살·벨사살의 라메드 슈와는 묵음 (벨테샤차르, 벨샤차르)
+            force[start + 1] = '-'
         start += len(L)
     if aram:                                                                     # 아람어 하텝 카메츠 앞 카메츠는 길다: לָקֳבֵל (라코벨), אֲבָהֳתַנָא (아바호타나)
         L = pron._he_letters(''.join(pieces))
@@ -415,6 +433,13 @@ def to_translation_ref(book, c, v):
             return 9, v + 1
     if book == 'Ezek' and c == 21:   # 히브리어 21:1~5가 번역본 20:45~49이고 21장은 다섯 칸 당겨진다
         return (20, v + 44) if v <= 5 else (21, v - 5)
+    if book == 'Dan':   # 히브리어(아람어) 3:31~33이 번역본 4:1~3이고 4장은 세 칸 밀린다. 6:1이 번역본 5:31이고 6장은 한 칸 당겨진다
+        if c == 3 and v >= 31:
+            return 4, v - 30
+        if c == 4:
+            return 4, v + 3
+        if c == 6:
+            return (5, 31) if v == 1 else (6, v - 1)
     if book == 'Song' and c == 7:   # 히브리어 7:1이 번역본 6:13이고 7장은 한 칸씩 당겨진다
         return (6, 13) if v == 1 else (7, v - 1)
     if book == 'Eccl':  # 히브리어 4:17이 번역본 5:1이고 5장은 한 칸씩 밀린다
@@ -608,6 +633,7 @@ PARTS = [
     {'file': 'lam-01-05', 'title': '예레미야애가 1~5장', 'name': '예레미야애가', 'book': 25, 'lang': 'he', 'chs': range(1, 6), 'parse': parse_hebrew, 'src': 'Lam.xml'},
     {'file': 'ezk-01-24', 'title': '에스겔 1~24장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(1, 25), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
     {'file': 'ezk-25-48', 'title': '에스겔 25~48장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(25, 49), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
+    {'file': 'dan-01-12', 'title': '다니엘 1~12장', 'name': '다니엘', 'book': 27, 'lang': 'he', 'chs': range(1, 13), 'parse': parse_hebrew, 'src': 'Dan.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
