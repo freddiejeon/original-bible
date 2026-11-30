@@ -117,7 +117,8 @@ def strip_marks(t):
 
 
 # OSHB에서 형태 부호와 표제어 수가 맞지 않는 곳: 삿 8:24 מִכֶּם, 13:14 צִוִּיתִיהָ, 21:24 הַהִיא
-OSHB_FIX = {('HR/Sp2mp', 'm/4480 a'): ('HR/Sp2mp', '4480 a'), ('HVpp1cs/Pp3fs', '6680'): ('HVpp1cs/Sp3fs', '6680'),
+OSHB_FIX = {('HR/Ncmsc', 'k/7080'): ('HR/Vqc', 'k/7080'),   # 겔 21:23 כִּקְסָם־ (키크솜, 케티브 כקסום)
+            ('HR/Sp2mp', 'm/4480 a'): ('HR/Sp2mp', '4480 a'), ('HVpp1cs/Pp3fs', '6680'): ('HVpp1cs/Sp3fs', '6680'),
             ('HTd/Sp3fs', 'd/1931'): ('HTd/Pp3fs', 'd/1931'),
             ('HC/R', 'c/408'): ('HC/R', 'c/413'), ('HC/Tn', 'c/413'): ('HC/Tn', 'c/408')}   # 렘 51:3 וְאֶל 과 וְאַל 의 표제어가 뒤바뀜
 
@@ -198,8 +199,11 @@ TEXT_FIX['וְ/נִקְוּ֨וּ'] = 'וְ/נִקְו֨וּ'   # 렘 3:17 자�
 TEXT_FIX['יְכָונְיָ֨ה'] = 'יְכָנְיָ֨ה'   # 렘 27:20 케티브의 와우가 남음 (24:1과 같게, 예콘야)
 TEXT_FIX['לְ/קוָֹ֔/ו'] = 'לְ/קֹוָ֔/ו'   # 애 3:25 홀렘이 자음 와우에 겹쳐 찍힘 (레코바브, 사 49:23과 같음)
 TEXT_FIX['חכּ֖/וֹ'] = 'חִכּ֖/וֹ'   # 애 4:4 히렉이 빠짐 (히코)
+TEXT_FIX['הָיתָ֣ה'] = 'הָיְתָ֣ה'   # 겔 21:12(히브리어 21:17) 슈와가 빠짐 (읽기는 그대로 하이타)
+TEXT_FIX['וּ/מֵ/הֳ/עֲזָרָ֨ה'] = 'וּ/מֵ/הָ/עֲזָרָ֨ה'   # 겔 43:14 정관사 카메츠가 하텝 카메츠로 적힘 (우메하아자라)
+TEXT_FIX['לֶ/אֱכָול'] = 'לֶ/אֱכָל'   # 겔 44:3 케티브의 와우가 남음 (레에콜)
 O_LEMMA_SID = {'H8328'}
-HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548'}
+HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548', 'H8270', 'H6904'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
 
 
@@ -254,6 +258,8 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
                 force[start + j] = 'o'
                 if j + 1 < len(L) and L[j + 1]['c'] in 'אהחע' and pron.QAMETS in L[j + 1]['m']:
                     force[start + j + 1] = 'o'                                # תָעָבְדֵם (토오브뎀)
+            elif stem == 'P' and (q := next((j for j in qs if j + 1 < len(L) and pron.DAGESH in L[j + 1]['m']), None)) is not None:
+                force[start + q] = 'o'                                        # 푸알 어간 모음이 o: כָרַּת (코라트, 겔 16:4), מְאָדָּמִים (메오다밈, 출 25:5)
             elif (conj in 'pqrs' or stem in 'Npt') and first_qs is not None:  # 분사·완료·니팔·피엘·히트파엘의 긴 카메츠: מְשָׁרְתוֹ, הִמָּכְרוֹ, לְשָׁרְתוֹ
                 force[start + first_qs] = 'a'
             if conj == 'p' and code[3:6] == '3fs' and len(L) > 1 and L[-1]['c'] == 'ת' and pron.SHEVA in L[-1]['m'] and pron.QAMETS in L[-2]['m']:
@@ -407,6 +413,8 @@ def to_translation_ref(book, c, v):
             return 9, 1
         if c == 9:
             return 9, v + 1
+    if book == 'Ezek' and c == 21:   # 히브리어 21:1~5가 번역본 20:45~49이고 21장은 다섯 칸 당겨진다
+        return (20, v + 44) if v <= 5 else (21, v - 5)
     if book == 'Song' and c == 7:   # 히브리어 7:1이 번역본 6:13이고 7장은 한 칸씩 당겨진다
         return (6, 13) if v == 1 else (7, v - 1)
     if book == 'Eccl':  # 히브리어 4:17이 번역본 5:1이고 5장은 한 칸씩 밀린다
@@ -537,8 +545,8 @@ def parse_greek(src, ch):
     return verses
 
 
-# 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2)
-KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2}
+# 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2, 겔 24:4~5)
+KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5}
 
 
 def side_text(name, book, ch):
@@ -598,6 +606,8 @@ PARTS = [
     {'file': 'jer-01-25', 'title': '예레미야 1~25장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(1, 26), 'parse': parse_hebrew, 'src': 'Jer.xml'},
     {'file': 'jer-26-52', 'title': '예레미야 26~52장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(26, 53), 'parse': parse_hebrew, 'src': 'Jer.xml'},
     {'file': 'lam-01-05', 'title': '예레미야애가 1~5장', 'name': '예레미야애가', 'book': 25, 'lang': 'he', 'chs': range(1, 6), 'parse': parse_hebrew, 'src': 'Lam.xml'},
+    {'file': 'ezk-01-24', 'title': '에스겔 1~24장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(1, 25), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
+    {'file': 'ezk-25-48', 'title': '에스겔 25~48장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(25, 49), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
