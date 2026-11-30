@@ -196,6 +196,8 @@ TEXT_FIX['קוָֹֽ/י'] = 'קֹוָֽ/י'   # 사 49:23 홀렘이 자음 와�
 TEXT_FIX['בָּ֣מֳותֵי'] = 'בָּ֣מֳתֵי'   # 사 58:14 케티브의 와우가 남음 (14:14와 같게, 보모테)
 TEXT_FIX['וְ/נִקְוּ֨וּ'] = 'וְ/נִקְו֨וּ'   # 렘 3:17 자음 와우에 점이 겹쳐 찍힘 (베니크부)
 TEXT_FIX['יְכָונְיָ֨ה'] = 'יְכָנְיָ֨ה'   # 렘 27:20 케티브의 와우가 남음 (24:1과 같게, 예콘야)
+TEXT_FIX['לְ/קוָֹ֔/ו'] = 'לְ/קֹוָ֔/ו'   # 애 3:25 홀렘이 자음 와우에 겹쳐 찍힘 (레코바브, 사 49:23과 같음)
+TEXT_FIX['חכּ֖/וֹ'] = 'חִכּ֖/וֹ'   # 애 4:4 히렉이 빠짐 (히코)
 O_LEMMA_SID = {'H8328'}
 HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
@@ -595,6 +597,7 @@ PARTS = [
     {'file': 'isa-40-66', 'title': '이사야 40~66장', 'name': '이사야', 'book': 23, 'lang': 'he', 'chs': range(40, 67), 'parse': parse_hebrew, 'src': 'Isa.xml'},
     {'file': 'jer-01-25', 'title': '예레미야 1~25장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(1, 26), 'parse': parse_hebrew, 'src': 'Jer.xml'},
     {'file': 'jer-26-52', 'title': '예레미야 26~52장', 'name': '예레미야', 'book': 24, 'lang': 'he', 'chs': range(26, 53), 'parse': parse_hebrew, 'src': 'Jer.xml'},
+    {'file': 'lam-01-05', 'title': '예레미야애가 1~5장', 'name': '예레미야애가', 'book': 25, 'lang': 'he', 'chs': range(1, 6), 'parse': parse_hebrew, 'src': 'Lam.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
