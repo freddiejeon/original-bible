@@ -106,7 +106,8 @@ used, missing = {}, {}
 
 def lex_entry(sid, lex):
     e = lex[sid]
-    used[sid] = {'lemma': e.get('lemma'), 'def': e.get('strongs_def') or e.get('kjv_def'), 'kjv': e.get('kjv_def'),
+    clean = lambda x: x.replace(' \ufffd', '').replace('\ufffd', '') if x else x   # 원본 사전의 깨진 글자 (H7578 kjv_def)
+    used[sid] = {'lemma': e.get('lemma'), 'def': clean(e.get('strongs_def') or e.get('kjv_def')), 'kjv': clean(e.get('kjv_def')),
                  'ko': GLOSS.get(sid, '')}
     if sid not in GLOSS:
         missing[sid] = f"{e.get('lemma')} | {(e.get('strongs_def') or '').strip()[:60]} | {(e.get('kjv_def') or '')[:40]}"
@@ -211,6 +212,8 @@ TEXT_FIX['לֶ/אֱכָול'] = 'לֶ/אֱכָל'   # 겔 44:3 케티브의 와�
 TEXT_FIX['שַׁוִּ֗יְו'] = 'שַׁוִּ֗יו'   # 단 5:21 שַׁוִּיְו 요드에 남은 슈와 (3:28 שַׁנִּיו 처럼, 샤비브)
 TEXT_FIX['שְׁלִ֖יַחַ'] = 'שְׁלִ֖יחַ'   # 단 5:24 숨은 파타가 요드에도 찍힘 (셸리아흐)
 TEXT_FIX['אַרְיָותָ֑/א'] = 'אַרְיָוָתָ֑/א'   # 단 6:12 와우에 카메츠가 빠짐 (6:7과 같게, 아르야바타)
+TEXT_FIX['מִ/פָּנֶ֔י/ה'] = 'מִ/פָּנֶ֔י/הָ'   # 호 2:2(히브리어 2:4) 3여단 접미사의 카메츠가 빠짐 (미파네하)
+TEXT_FIX['וִּ/כְ/י֖וֹם'] = 'וּ/כְ/י֖וֹם'   # 호 2:15(히브리어 2:17) 슈렉 와우에 히렉이 겹쳐 찍힘 (우케욤)
 O_LEMMA_SID = {'H8328'}
 HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548', 'H8270', 'H6904'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
@@ -440,6 +443,11 @@ def to_translation_ref(book, c, v):
             return 4, v + 3
         if c == 6:
             return (5, 31) if v == 1 else (6, v - 1)
+    if book == 'Hos':   # 히브리어 2:1~2가 번역본 1:10~11이고 2장은 두 칸 당겨진다. 12:1이 번역본 11:12, 14:1이 13:16이다
+        if c == 2:
+            return (1, v + 9) if v <= 2 else (2, v - 2)
+        if c in (12, 14):
+            return (c - 1, 12 if c == 12 else 16) if v == 1 else (c, v - 1)
     if book == 'Song' and c == 7:   # 히브리어 7:1이 번역본 6:13이고 7장은 한 칸씩 당겨진다
         return (6, 13) if v == 1 else (7, v - 1)
     if book == 'Eccl':  # 히브리어 4:17이 번역본 5:1이고 5장은 한 칸씩 밀린다
@@ -634,6 +642,7 @@ PARTS = [
     {'file': 'ezk-01-24', 'title': '에스겔 1~24장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(1, 25), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
     {'file': 'ezk-25-48', 'title': '에스겔 25~48장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(25, 49), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
     {'file': 'dan-01-12', 'title': '다니엘 1~12장', 'name': '다니엘', 'book': 27, 'lang': 'he', 'chs': range(1, 13), 'parse': parse_hebrew, 'src': 'Dan.xml'},
+    {'file': 'hos-01-14', 'title': '호세아 1~14장', 'name': '호세아', 'book': 28, 'lang': 'he', 'chs': range(1, 15), 'parse': parse_hebrew, 'src': 'Hos.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
