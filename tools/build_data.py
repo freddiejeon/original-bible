@@ -443,6 +443,11 @@ def to_translation_ref(book, c, v):
             return 4, v + 3
         if c == 6:
             return (5, 31) if v == 1 else (6, v - 1)
+    if book == 'Joel':   # 히브리어 3:1~5가 번역본 2:28~32이고 4장이 번역본 3장이다
+        if c == 3:
+            return (2, v + 27)
+        if c == 4:
+            return (3, v)
     if book == 'Hos':   # 히브리어 2:1~2가 번역본 1:10~11이고 2장은 두 칸 당겨진다. 12:1이 번역본 11:12, 14:1이 13:16이다
         if c == 2:
             return (1, v + 9) if v <= 2 else (2, v - 2)
@@ -643,6 +648,7 @@ PARTS = [
     {'file': 'ezk-25-48', 'title': '에스겔 25~48장', 'name': '에스겔', 'book': 26, 'lang': 'he', 'chs': range(25, 49), 'parse': parse_hebrew, 'src': 'Ezek.xml'},
     {'file': 'dan-01-12', 'title': '다니엘 1~12장', 'name': '다니엘', 'book': 27, 'lang': 'he', 'chs': range(1, 13), 'parse': parse_hebrew, 'src': 'Dan.xml'},
     {'file': 'hos-01-14', 'title': '호세아 1~14장', 'name': '호세아', 'book': 28, 'lang': 'he', 'chs': range(1, 15), 'parse': parse_hebrew, 'src': 'Hos.xml'},
+    {'file': 'jol-01-03', 'title': '요엘 1~3장', 'name': '요엘', 'book': 29, 'lang': 'he', 'chs': range(1, 4), 'parse': parse_hebrew, 'src': 'Joel.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
