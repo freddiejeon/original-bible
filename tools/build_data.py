@@ -445,6 +445,11 @@ def to_translation_ref(book, c, v):
             return 4, v + 3
         if c == 6:
             return (5, 31) if v == 1 else (6, v - 1)
+    if book == 'Mic' and c in (4, 5):   # 히브리어 4:14가 번역본 5:1이고 5장은 한 칸씩 밀린다
+        if c == 4 and v == 14:
+            return (5, 1)
+        if c == 5:
+            return (5, v + 1)
     if book == 'Jonah' and c == 2:   # 히브리어 2:1이 번역본 1:17이고 2장은 한 칸씩 당겨진다
         return (1, 17) if v == 1 else (2, v - 1)
     if book == 'Joel':   # 히브리어 3:1~5가 번역본 2:28~32이고 4장이 번역본 3장이다
@@ -656,6 +661,7 @@ PARTS = [
     {'file': 'amo-01-09', 'title': '아모스 1~9장', 'name': '아모스', 'book': 30, 'lang': 'he', 'chs': range(1, 10), 'parse': parse_hebrew, 'src': 'Amos.xml'},
     {'file': 'oba-01', 'title': '오바댜 1장', 'name': '오바댜', 'book': 31, 'lang': 'he', 'chs': range(1, 2), 'parse': parse_hebrew, 'src': 'Obad.xml'},
     {'file': 'jon-01-04', 'title': '요나 1~4장', 'name': '요나', 'book': 32, 'lang': 'he', 'chs': range(1, 5), 'parse': parse_hebrew, 'src': 'Jonah.xml'},
+    {'file': 'mic-01-07', 'title': '미가 1~7장', 'name': '미가', 'book': 33, 'lang': 'he', 'chs': range(1, 8), 'parse': parse_hebrew, 'src': 'Mic.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
