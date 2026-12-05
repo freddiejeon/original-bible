@@ -217,7 +217,7 @@ TEXT_FIX['אַרְיָותָ֑/א'] = 'אַרְיָוָתָ֑/א'   # 단 6:12 �
 TEXT_FIX['מִ/פָּנֶ֔י/ה'] = 'מִ/פָּנֶ֔י/הָ'   # 호 2:2(히브리어 2:4) 3여단 접미사의 카메츠가 빠짐 (미파네하)
 TEXT_FIX['וִּ/כְ/י֖וֹם'] = 'וּ/כְ/י֖וֹם'   # 호 2:15(히브리어 2:17) 슈렉 와우에 히렉이 겹쳐 찍힘 (우케욤)
 O_LEMMA_SID = {'H8328'}
-HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548', 'H8270', 'H6904', 'H591'}
+HATUF_SID = {'H7438', 'H168', 'H6944', 'H2451', 'H5797', 'H2706', 'H3801', 'H4888', 'H4893', 'H7141', 'H7145', 'H2670', 'H6195', 'H70', 'H551', 'H8483', 'H6995', 'H1799', 'H542', 'H6548', 'H8270', 'H6904', 'H591', 'H6467'}
 O_MARKS = {pron.HOLAM, pron.HOLAM_H, pron.QATAN, pron.HQAM, pron.QUBUTS}
 
 
@@ -288,7 +288,7 @@ def pron_hints(pieces, codes, sids, maqqef, aram=False):
         elif code[0] in 'NA' and sid:
             if sid in HATUF_SID and qs and qs[0] == 0:                        # קָדְשֶׁךָ, קָֽדָשִׁים (코다쉼)
                 force[start] = 'o'
-                if len(L) > 2 and 1 in qs and (pron.DAGESH in L[2]['m'] or sid == 'H168'):   # 겹자음 앞 닫힌 음절도 o: קָטָנִּי (코토니, 왕상 12:10), בְאָהָלְךָ (베오홀카, 시 61:5)
+                if len(L) > 2 and 1 in qs and (pron.DAGESH in L[2]['m'] or sid in ('H168', 'H6467')):   # 겹자음 앞 닫힌 음절도 o: קָטָנִּי (코토니, 왕상 12:10), בְאָהָלְךָ (베오홀카, 시 61:5), פָּעָלְךָ (포올카, 합 3:2)
                     force[start + 1] = 'o'
             elif sid in O_LEMMA_SID and qs and qs[0] == 0:                    # 복수도 o: מִשָּׁרָשָׁיו (미쇼라샤브, 사 11:1)
                 force[start] = 'o'
@@ -665,6 +665,7 @@ PARTS = [
     {'file': 'jon-01-04', 'title': '요나 1~4장', 'name': '요나', 'book': 32, 'lang': 'he', 'chs': range(1, 5), 'parse': parse_hebrew, 'src': 'Jonah.xml'},
     {'file': 'mic-01-07', 'title': '미가 1~7장', 'name': '미가', 'book': 33, 'lang': 'he', 'chs': range(1, 8), 'parse': parse_hebrew, 'src': 'Mic.xml'},
     {'file': 'nam-01-03', 'title': '나훔 1~3장', 'name': '나훔', 'book': 34, 'lang': 'he', 'chs': range(1, 4), 'parse': parse_hebrew, 'src': 'Nah.xml'},
+    {'file': 'hab-01-03', 'title': '하박국 1~3장', 'name': '하박국', 'book': 35, 'lang': 'he', 'chs': range(1, 4), 'parse': parse_hebrew, 'src': 'Hab.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
