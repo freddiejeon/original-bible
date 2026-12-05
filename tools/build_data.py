@@ -651,6 +651,7 @@ PARTS = [
     {'file': 'hos-01-14', 'title': '호세아 1~14장', 'name': '호세아', 'book': 28, 'lang': 'he', 'chs': range(1, 15), 'parse': parse_hebrew, 'src': 'Hos.xml'},
     {'file': 'jol-01-03', 'title': '요엘 1~3장', 'name': '요엘', 'book': 29, 'lang': 'he', 'chs': range(1, 4), 'parse': parse_hebrew, 'src': 'Joel.xml'},
     {'file': 'amo-01-09', 'title': '아모스 1~9장', 'name': '아모스', 'book': 30, 'lang': 'he', 'chs': range(1, 10), 'parse': parse_hebrew, 'src': 'Amos.xml'},
+    {'file': 'oba-01', 'title': '오바댜 1장', 'name': '오바댜', 'book': 31, 'lang': 'he', 'chs': range(1, 2), 'parse': parse_hebrew, 'src': 'Obad.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
