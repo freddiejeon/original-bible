@@ -448,6 +448,8 @@ def to_translation_ref(book, c, v):
             return 4, v + 3
         if c == 6:
             return (5, 31) if v == 1 else (6, v - 1)
+    if book == 'Mal' and c == 3 and v >= 19:   # 히브리어 3:19~24가 번역본 4:1~6이다
+        return 4, v - 18
     if book == 'Zech' and c == 2:   # 히브리어 2:1~4가 번역본 1:18~21이고 2장은 네 칸 당겨진다
         return (1, v + 17) if v <= 4 else (2, v - 4)
     if book == 'Nah' and c == 2:   # 히브리어 2:1이 번역본 1:15이고 2장은 한 칸씩 당겨진다
@@ -674,6 +676,7 @@ PARTS = [
     {'file': 'zep-01-03', 'title': '스바냐 1~3장', 'name': '스바냐', 'book': 36, 'lang': 'he', 'chs': range(1, 4), 'parse': parse_hebrew, 'src': 'Zeph.xml'},
     {'file': 'hag-01-02', 'title': '학개 1~2장', 'name': '학개', 'book': 37, 'lang': 'he', 'chs': range(1, 3), 'parse': parse_hebrew, 'src': 'Hag.xml'},
     {'file': 'zec-01-14', 'title': '스가랴 1~14장', 'name': '스가랴', 'book': 38, 'lang': 'he', 'chs': range(1, 15), 'parse': parse_hebrew, 'src': 'Zech.xml'},
+    {'file': 'mal-01-04', 'title': '말라기 1~4장', 'name': '말라기', 'book': 39, 'lang': 'he', 'chs': range(1, 5), 'parse': parse_hebrew, 'src': 'Mal.xml'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
