@@ -10,6 +10,7 @@ import unicodedata as ud
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import gr_audio
 import pron
 
 RAW, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -598,6 +599,8 @@ def parse_greek(src, ch):
         verses.setdefault(int(ref[4:]), []).append({
             't': re.sub('[⸀-⹿]', '', punct), 'segs': [{'x': _word, 'pos': G_POS[pos], 'parse': parse, 'sid': sid, 'lemma': lemma, 'ko': ko}],
             'tr': pron.to_latin(toks), 'hg': pron.to_hangul(toks, greek=True), 'gl': ko.split(',')[0]})
+        if gr_audio.audio_name(_word):
+            verses[int(ref[4:])][-1]['a'] = gr_audio.audio_name(_word)
     return verses
 
 
