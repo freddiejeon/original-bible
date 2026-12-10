@@ -52,8 +52,8 @@ def to_hangul(tokens, greek=False):
                 pass                                   # 겹자음 ss: 메시아스
             elif key == nxt_key and key in ('b', 'p') and open_prev:
                 out[-1] += 17                          # 겹자음 bb, pp: 랍비, 필립포스
-            elif greek and key == nxt_key and key in ('k', 't') and open_prev:
-                out[-1] += 1 if key == 'k' else 19     # 헬라어 겹자음 κκ·κχ, ττ·τθ: 엑코프토, 맛타이오스
+            elif greek and key == nxt_key and key in ('k', 't', 'd') and open_prev:
+                out[-1] += 1 if key == 'k' else 19     # 헬라어 겹자음 κκ·κχ, ττ·τθ, δδ: 엑코프토, 맛타이오스, 삿두카이온
             elif greek and key == nxt_key == 'r':
                 pass                                   # 헬라어 ρρ: 에레테
             elif key == 'y':
@@ -364,6 +364,10 @@ G_C = {'β': ('b', 'b'), 'γ': ('g', 'g'), 'δ': ('d', 'd'), 'ζ': ('z', 'z'), '
 ROUGH, DIAER = '̔', '̈'
 
 
+def _bare(word):
+    return ''.join(c for c in ud.normalize('NFD', word) if not ud.combining(c)).lower()
+
+
 def greek(word):
     chars = []
     for ch in ud.normalize('NFD', word.lower()):
@@ -387,7 +391,7 @@ def greek(word):
                 continue
             if ROUGH in m:
                 tokens.append(('C', 'h', 'h'))
-            elif c == 'ι' and i == 0 and word[:1].isupper() and nxt and nxt[0] in G_V:   # 고유명사 첫머리 반모음: 예수스, 요안네스 (ἰατρός는 이아트로스)
+            elif c == 'ι' and i == 0 and word[:1].isupper() and nxt and nxt[0] in G_V and not _bare(word).startswith('ιατρ'):   # 고유명사 첫머리 반모음: 예수스, 요안네스 (ἰατρός는 문장 첫머리 Ἰατρέ도 이아트레)
                 tokens.append(('C', 'i', 'y'))
                 i += 1
                 nc = nxt[0] + (chars[i + 1][0] if i + 1 < n else '')
@@ -493,6 +497,8 @@ if __name__ == '__main__':
         (hebrew, 'לִמְהָךְ', 'limhakh', '림하크'),
         (greek, 'Ματθάν', 'matthan', '맛탄'), (greek, 'ἐκκόπτεται', 'ekkoptetai', '엑코프테타이'), (greek, 'ἐρρέθη', 'errethē', '에레테'), (greek, 'ἰατροῦ', 'iatrou', '이아트루'),
         (greek, 'βατταλογήσητε', 'battalogēsēte', '밧탈로게세테'),
+        # 누가복음: 겹자음 δδ, 문장 첫머리 Ἰατρέ
+        (greek, 'Σαδδουκαίων', 'saddoukaiōn', '삿두카이온'), (greek, 'Ἀδδί', 'addi', '앗디'), (greek, 'Ἰατρέ', 'iatre', '이아트레'),
     ]
     bad = 0
     for fn, w, lat, ko in tests:

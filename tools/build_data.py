@@ -494,7 +494,8 @@ PS_TITLE.update({51: 2, 52: 2, 54: 2, 60: 2})
 
 # 번역본에만 있고 히브리어 원문에 없는 절 (권 번호, 장): 절 목록. 원어 칸은 비워 둔다
 NO_ORIGINAL = {(16, 7): [68], (40, 17): [21], (40, 18): [11], (40, 23): [14],   # 마 17:21, 18:11, 23:14는 SBLGNT에 없음
-               (41, 7): [16], (41, 9): [44, 46], (41, 11): [26], (41, 15): [28]}   # 막 7:16, 9:44·46, 11:26, 15:28도 없음
+               (41, 7): [16], (41, 9): [44, 46], (41, 11): [26], (41, 15): [28],   # 막 7:16, 9:44·46, 11:26, 15:28도 없음
+               (42, 17): [36], (42, 23): [17]}   # 눅 17:36, 23:17도 없음
 
 
 # 히브리어 한 절이 번역본 두 절에 걸친 곳: (앞 절에 남는 단어 수, 뒷부분이 가는 번역본 장·절)
@@ -687,6 +688,8 @@ PARTS = [
     {'file': 'mat-01-14', 'title': '마태복음 1~14장', 'name': '마태복음', 'book': 40, 'lang': 'gr', 'chs': range(1, 15), 'parse': parse_greek, 'src': 'Mt.txt'},
     {'file': 'mat-15-28', 'title': '마태복음 15~28장', 'name': '마태복음', 'book': 40, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Mt.txt'},
     {'file': 'mrk-01-16', 'title': '마가복음 1~16장', 'name': '마가복음', 'book': 41, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': 'Mk.txt'},
+    {'file': 'luk-01-12', 'title': '누가복음 1~12장', 'name': '누가복음', 'book': 42, 'lang': 'gr', 'chs': range(1, 13), 'parse': parse_greek, 'src': 'Lk.txt'},
+    {'file': 'luk-13-24', 'title': '누가복음 13~24장', 'name': '누가복음', 'book': 42, 'lang': 'gr', 'chs': range(13, 25), 'parse': parse_greek, 'src': 'Lk.txt'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 
