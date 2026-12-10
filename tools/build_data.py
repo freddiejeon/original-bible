@@ -492,7 +492,7 @@ PS_TITLE.update({51: 2, 52: 2, 54: 2, 60: 2})
 
 
 # 번역본에만 있고 히브리어 원문에 없는 절 (권 번호, 장): 절 목록. 원어 칸은 비워 둔다
-NO_ORIGINAL = {(16, 7): [68]}
+NO_ORIGINAL = {(16, 7): [68], (40, 17): [21], (40, 18): [11], (40, 23): [14]}   # 마 17:21, 18:11, 23:14는 SBLGNT에 없음
 
 
 # 히브리어 한 절이 번역본 두 절에 걸친 곳: (앞 절에 남는 단어 수, 뒷부분이 가는 번역본 장·절)
@@ -597,7 +597,7 @@ def parse_greek(src, ch):
         toks = pron.greek(_word)
         verses.setdefault(int(ref[4:]), []).append({
             't': re.sub('[⸀-⹿]', '', punct), 'segs': [{'x': _word, 'pos': G_POS[pos], 'parse': parse, 'sid': sid, 'lemma': lemma, 'ko': ko}],
-            'tr': pron.to_latin(toks), 'hg': pron.to_hangul(toks), 'gl': ko.split(',')[0]})
+            'tr': pron.to_latin(toks), 'hg': pron.to_hangul(toks, greek=True), 'gl': ko.split(',')[0]})
     return verses
 
 
@@ -613,6 +613,8 @@ def side_text(name, book, ch):
         out[20] = '이새의 아들 ' + out[20]
     if name == 'korean' and (book, ch) in KO_MERGED:
         out[KO_MERGED[book, ch]] = f'({KO_MERGED[book, ch] - 1}절과 합쳐 번역됨)'
+    if (name, book, ch) == ('korean', 40, 18) and 11 not in out:   # getBible 개역한글에 마 18:11이 빠져 있다 (SBLGNT에도 없는 절)
+        out[11] = '(내려받은 개역한글 본문에 이 절이 없음)'
     if (name, book, ch) == ('korean', 22, 6) and not out[13].startswith('돌아오고'):   # getBible 개역한글 아가 6:13은 앞 절반이 빠져 있다 (대한성서공회본은 6:13~14로 나눔)
         out[13] = '돌아오고 돌아오라 술람미 여자야 돌아오고 돌아오라 우리로 너를 보게 하라 ' + out[13]
     return out
@@ -677,6 +679,8 @@ PARTS = [
     {'file': 'hag-01-02', 'title': '학개 1~2장', 'name': '학개', 'book': 37, 'lang': 'he', 'chs': range(1, 3), 'parse': parse_hebrew, 'src': 'Hag.xml'},
     {'file': 'zec-01-14', 'title': '스가랴 1~14장', 'name': '스가랴', 'book': 38, 'lang': 'he', 'chs': range(1, 15), 'parse': parse_hebrew, 'src': 'Zech.xml'},
     {'file': 'mal-01-04', 'title': '말라기 1~4장', 'name': '말라기', 'book': 39, 'lang': 'he', 'chs': range(1, 5), 'parse': parse_hebrew, 'src': 'Mal.xml'},
+    {'file': 'mat-01-14', 'title': '마태복음 1~14장', 'name': '마태복음', 'book': 40, 'lang': 'gr', 'chs': range(1, 15), 'parse': parse_greek, 'src': 'Mt.txt'},
+    {'file': 'mat-15-28', 'title': '마태복음 15~28장', 'name': '마태복음', 'book': 40, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Mt.txt'},
     {'file': 'jhn-01', 'title': '요한복음 1장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': [1], 'parse': parse_greek, 'src': 'Jn.txt'},
 ]
 

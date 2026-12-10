@@ -23,7 +23,7 @@ def _syl(on, jung, coda=0):
     return 0xAC00 + on * 588 + jung * 28 + coda
 
 
-def to_hangul(tokens):
+def to_hangul(tokens, greek=False):
     out = []  # 코드포인트 또는 문자열
     i, n = 0, len(tokens)
     while i < n:
@@ -52,6 +52,10 @@ def to_hangul(tokens):
                 pass                                   # 겹자음 ss: 메시아스
             elif key == nxt_key and key in ('b', 'p') and open_prev:
                 out[-1] += 17                          # 겹자음 bb, pp: 랍비, 필립포스
+            elif greek and key == nxt_key and key in ('k', 't') and open_prev:
+                out[-1] += 1 if key == 'k' else 19     # 헬라어 겹자음 κκ·κχ, ττ·τθ: 엑코프토, 맛타이오스
+            elif greek and key == nxt_key == 'r':
+                pass                                   # 헬라어 ρρ: 에레테
             elif key == 'y':
                 out.append(_syl(11, 20))
             elif LONE[key]:
@@ -383,7 +387,7 @@ def greek(word):
                 continue
             if ROUGH in m:
                 tokens.append(('C', 'h', 'h'))
-            elif c == 'ι' and i == 0 and nxt and nxt[0] in G_V:   # 첫머리 반모음: 예수스, 요안네스
+            elif c == 'ι' and i == 0 and word[:1].isupper() and nxt and nxt[0] in G_V:   # 고유명사 첫머리 반모음: 예수스, 요안네스 (ἰατρός는 이아트로스)
                 tokens.append(('C', 'i', 'y'))
                 i += 1
                 nc = nxt[0] + (chars[i + 1][0] if i + 1 < n else '')
@@ -487,11 +491,13 @@ if __name__ == '__main__':
         (lambda w: hebrew(w, force={0: 'a'}), 'לָקֳבֵל', 'laqovel', '라코벨'),
         (lambda w: hebrew(w, force={0: 'o'}), 'דָּכְרָנַיָּא', 'dokhranaya', '도크라나야'),
         (hebrew, 'לִמְהָךְ', 'limhakh', '림하크'),
+        (greek, 'Ματθάν', 'matthan', '맛탄'), (greek, 'ἐκκόπτεται', 'ekkoptetai', '엑코프테타이'), (greek, 'ἐρρέθη', 'errethē', '에레테'), (greek, 'ἰατροῦ', 'iatrou', '이아트루'),
+        (greek, 'βατταλογήσητε', 'battalogēsēte', '밧탈로게세테'),
     ]
     bad = 0
     for fn, w, lat, ko in tests:
         t = fn(w)
-        got = (to_latin(t), to_hangul(t))
+        got = (to_latin(t), to_hangul(t, fn is greek))
         if got != (lat, ko):
             bad += 1
             print('틀림', w, got, '기대', (lat, ko))
