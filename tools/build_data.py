@@ -496,7 +496,8 @@ PS_TITLE.update({51: 2, 52: 2, 54: 2, 60: 2})
 NO_ORIGINAL = {(16, 7): [68], (40, 17): [21], (40, 18): [11], (40, 23): [14],   # 마 17:21, 18:11, 23:14는 SBLGNT에 없음
                (41, 7): [16], (41, 9): [44, 46], (41, 11): [26], (41, 15): [28],   # 막 7:16, 9:44·46, 11:26, 15:28도 없음
                (42, 17): [36], (42, 23): [17],   # 눅 17:36, 23:17도 없음
-               (43, 5): [4], (43, 7): [53], (43, 8): list(range(1, 12))}   # 요 5:4, 7:53~8:11도 없음
+               (43, 5): [4], (43, 7): [53], (43, 8): list(range(1, 12)),   # 요 5:4, 7:53~8:11도 없음
+               (44, 8): [37], (44, 15): [34], (44, 24): [7], (44, 28): [29]}   # 행 8:37, 15:34, 24:7, 28:29도 없음
 
 
 # 히브리어 한 절이 번역본 두 절에 걸친 곳: (앞 절에 남는 단어 수, 뒷부분이 가는 번역본 장·절)
@@ -604,11 +605,13 @@ def parse_greek(src, ch):
             'tr': pron.to_latin(toks), 'hg': pron.to_hangul(toks, greek=True), 'gl': ko.split(',')[0]})
         if gr_audio.audio_name(_word):
             verses[int(ref[4:])][-1]['a'] = gr_audio.audio_name(_word)
+    if src == 'Ac.txt' and ch == 19:   # SBLGNT 행 19:40 끝 문장(καὶ ταῦτα εἰπὼν …)이 번역본의 19:41
+        verses[40], verses[41] = verses[40][:-6], verses[40][-6:]
     return verses
 
 
 # 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2, 겔 24:4~5)
-KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5}
+KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5, (44, 15): 26}   # getBible 개역한글은 행 15:26을 25절에 합쳐 둠
 
 
 def side_text(name, book, ch):
@@ -693,6 +696,8 @@ PARTS = [
     {'file': 'luk-13-24', 'title': '누가복음 13~24장', 'name': '누가복음', 'book': 42, 'lang': 'gr', 'chs': range(13, 25), 'parse': parse_greek, 'src': 'Lk.txt'},
     {'file': 'jhn-01-12', 'title': '요한복음 1~12장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': range(1, 13), 'parse': parse_greek, 'src': 'Jn.txt'},
     {'file': 'jhn-13-21', 'title': '요한복음 13~21장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': range(13, 22), 'parse': parse_greek, 'src': 'Jn.txt'},
+    {'file': 'act-01-14', 'title': '사도행전 1~14장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(1, 15), 'parse': parse_greek, 'src': 'Ac.txt'},
+    {'file': 'act-15-28', 'title': '사도행전 15~28장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Ac.txt'},
 ]
 
 manifest = []
