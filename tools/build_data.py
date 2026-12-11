@@ -609,6 +609,10 @@ def parse_greek(src, ch):
             verses[int(ref[4:])][-1]['a'] = gr_audio.audio_name(_word)
     if src == 'Ac.txt' and ch == 19:   # SBLGNT 행 19:40 끝 문장(καὶ ταῦτα εἰπὼν …)이 번역본의 19:41
         verses[40], verses[41] = verses[40][:-6], verses[40][-6:]
+    if src == '2Co.txt' and ch == 10:   # SBLGNT 고후 10:4 끝 두 단어(λογισμοὺς καθαιροῦντες)가 번역본의 5절 첫머리
+        verses[4], verses[5] = verses[4][:-2], verses[4][-2:] + verses[5]
+    if src == '2Co.txt' and ch == 13:   # SBLGNT 고후 13:12 앞 문장(ἀσπάσασθε … φιλήματι.)이 개역한글에서는 11절 끝
+        verses[11], verses[12] = verses[11] + verses[12][:5], verses[12][5:]
     return verses
 
 
@@ -629,6 +633,9 @@ def side_text(name, book, ch):
             out[n] = '(내려받은 개역한글 본문에 이 절이 없음)'
     if (name, book, ch) == ('korean', 22, 6) and not out[13].startswith('돌아오고'):   # getBible 개역한글 아가 6:13은 앞 절반이 빠져 있다 (대한성서공회본은 6:13~14로 나눔)
         out[13] = '돌아오고 돌아오라 술람미 여자야 돌아오고 돌아오라 우리로 너를 보게 하라 ' + out[13]
+    if (name, book, ch) == ('kjv', 47, 13):   # KJV는 고후 13장이 14절. 개역한글 번호(축도가 13절)에 맞추고 KJV 번호를 적어 둔다
+        out[11] += ' (KJV 12절) ' + out[12]
+        out[12], out[13] = '(KJV 13절) ' + out[13], '(KJV 14절) ' + out.pop(14)
     return out
 
 
@@ -702,6 +709,7 @@ PARTS = [
     {'file': 'act-15-28', 'title': '사도행전 15~28장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Ac.txt'},
     {'file': 'rom-01-16', 'title': '로마서 1~16장', 'name': '로마서', 'book': 45, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': 'Ro.txt'},
     {'file': '1co-01-16', 'title': '고린도전서 1~16장', 'name': '고린도전서', 'book': 46, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': '1Co.txt'},
+    {'file': '2co-01-13', 'title': '고린도후서 1~13장', 'name': '고린도후서', 'book': 47, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': '2Co.txt'},
 ]
 
 manifest = []
