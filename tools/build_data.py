@@ -603,7 +603,7 @@ def parse_greek(src, ch):
         parse = [m[c] for m, c in zip(G_MAPS, code) if c in m]
         toks = pron.greek(_word)
         verses.setdefault(int(ref[4:]), []).append({
-            't': re.sub('[⸀-⹿]', '', punct), 'segs': [{'x': _word, 'pos': G_POS[pos], 'parse': parse, 'sid': sid, 'lemma': lemma, 'ko': ko}],
+            't': re.sub(r'[⸀-⹿]\d?', '', punct), 'segs': [{'x': _word, 'pos': G_POS[pos], 'parse': parse, 'sid': sid, 'lemma': lemma, 'ko': ko}],
             'tr': pron.to_latin(toks), 'hg': pron.to_hangul(toks, greek=True), 'gl': ko.split(',')[0]})
         if gr_audio.audio_name(_word):
             verses[int(ref[4:])][-1]['a'] = gr_audio.audio_name(_word)
@@ -701,6 +701,7 @@ PARTS = [
     {'file': 'act-01-14', 'title': '사도행전 1~14장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(1, 15), 'parse': parse_greek, 'src': 'Ac.txt'},
     {'file': 'act-15-28', 'title': '사도행전 15~28장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Ac.txt'},
     {'file': 'rom-01-16', 'title': '로마서 1~16장', 'name': '로마서', 'book': 45, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': 'Ro.txt'},
+    {'file': '1co-01-16', 'title': '고린도전서 1~16장', 'name': '고린도전서', 'book': 46, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': '1Co.txt'},
 ]
 
 manifest = []
