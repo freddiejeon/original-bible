@@ -497,7 +497,9 @@ NO_ORIGINAL = {(16, 7): [68], (40, 17): [21], (40, 18): [11], (40, 23): [14],   
                (41, 7): [16], (41, 9): [44, 46], (41, 11): [26], (41, 15): [28],   # 막 7:16, 9:44·46, 11:26, 15:28도 없음
                (42, 17): [36], (42, 23): [17],   # 눅 17:36, 23:17도 없음
                (43, 5): [4], (43, 7): [53], (43, 8): list(range(1, 12)),   # 요 5:4, 7:53~8:11도 없음
-               (44, 8): [37], (44, 15): [34], (44, 24): [7], (44, 28): [29]}   # 행 8:37, 15:34, 24:7, 28:29도 없음
+               (44, 8): [37], (44, 15): [34], (44, 24): [7], (44, 28): [29],   # 행 8:37, 15:34, 24:7, 28:29도 없음
+               (45, 16): [25, 26, 27]}   # 롬 16:25~27(송영)도 없음 (SBLGNT는 16:24를 본문에 둠)
+KO_MISSING = {(45, 16): [24]}   # getBible 개역한글에 롬 16:24가 빠져 있다 (SBLGNT·KJV에는 있음)
 
 
 # 히브리어 한 절이 번역본 두 절에 걸친 곳: (앞 절에 남는 단어 수, 뒷부분이 가는 번역본 장·절)
@@ -611,7 +613,7 @@ def parse_greek(src, ch):
 
 
 # 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2, 겔 24:4~5)
-KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5, (44, 15): 26}   # getBible 개역한글은 행 15:26을 25절에 합쳐 둠
+KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5, (44, 15): 26, (45, 9): 2}   # getBible 개역한글은 행 15:26을 25절에, 롬 9:2를 1절에 합쳐 둠
 
 
 def side_text(name, book, ch):
@@ -622,7 +624,7 @@ def side_text(name, book, ch):
         out[20] = '이새의 아들 ' + out[20]
     if name == 'korean' and (book, ch) in KO_MERGED:
         out[KO_MERGED[book, ch]] = f'({KO_MERGED[book, ch] - 1}절과 합쳐 번역됨)'
-    for n in NO_ORIGINAL.get((book, ch), []):   # getBible 개역한글에 마 18:11, 막 9:44·46, 11:26, 15:28이 빠져 있다 (SBLGNT에도 없는 절)
+    for n in NO_ORIGINAL.get((book, ch), []) + KO_MISSING.get((book, ch), []):   # getBible 개역한글에 마 18:11, 막 9:44·46, 11:26, 15:28이 빠져 있다 (SBLGNT에도 없는 절)
         if name == 'korean' and book >= 40 and n not in out:
             out[n] = '(내려받은 개역한글 본문에 이 절이 없음)'
     if (name, book, ch) == ('korean', 22, 6) and not out[13].startswith('돌아오고'):   # getBible 개역한글 아가 6:13은 앞 절반이 빠져 있다 (대한성서공회본은 6:13~14로 나눔)
@@ -698,6 +700,7 @@ PARTS = [
     {'file': 'jhn-13-21', 'title': '요한복음 13~21장', 'name': '요한복음', 'book': 43, 'lang': 'gr', 'chs': range(13, 22), 'parse': parse_greek, 'src': 'Jn.txt'},
     {'file': 'act-01-14', 'title': '사도행전 1~14장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(1, 15), 'parse': parse_greek, 'src': 'Ac.txt'},
     {'file': 'act-15-28', 'title': '사도행전 15~28장', 'name': '사도행전', 'book': 44, 'lang': 'gr', 'chs': range(15, 29), 'parse': parse_greek, 'src': 'Ac.txt'},
+    {'file': 'rom-01-16', 'title': '로마서 1~16장', 'name': '로마서', 'book': 45, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': 'Ro.txt'},
 ]
 
 manifest = []
