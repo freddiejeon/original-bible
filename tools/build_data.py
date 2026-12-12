@@ -594,6 +594,8 @@ def parse_greek(src, ch):
         if int(ref[2:4]) != ch:
             continue
         lemma = ud.normalize('NFC', lemma)
+        if _word == 'ἀναθήμασιν':   # MorphGNT가 눅 21:5의 ἀνάθημα(헌물)를 ἀνάθεμα(저주)로 적음
+            lemma = 'ἀνάθημα'
         sid = GR_FIX.get(lemma) or GR_EXACT.get(lemma) or GR_LOOSE.get(nokey(lemma))
         ko = ''
         if sid:
@@ -613,6 +615,8 @@ def parse_greek(src, ch):
         verses[4], verses[5] = verses[4][:-2], verses[4][-2:] + verses[5]
     if src == '2Co.txt' and ch == 13:   # SBLGNT 고후 13:12 앞 문장(ἀσπάσασθε … φιλήματι.)이 개역한글에서는 11절 끝
         verses[11], verses[12] = verses[11] + verses[12][:5], verses[12][5:]
+    if src == 'Gal.txt' and ch == 2:   # SBLGNT 갈 2:19 끝 두 단어(Χριστῷ συνεσταύρωμαι)가 번역본의 20절 첫머리
+        verses[19], verses[20] = verses[19][:-2], verses[19][-2:] + verses[20]
     return verses
 
 
@@ -633,6 +637,10 @@ def side_text(name, book, ch):
             out[n] = '(내려받은 개역한글 본문에 이 절이 없음)'
     if (name, book, ch) == ('korean', 22, 6) and not out[13].startswith('돌아오고'):   # getBible 개역한글 아가 6:13은 앞 절반이 빠져 있다 (대한성서공회본은 6:13~14로 나눔)
         out[13] = '돌아오고 돌아오라 술람미 여자야 돌아오고 돌아오라 우리로 너를 보게 하라 ' + out[13]
+    if (name, book, ch) == ('korean', 48, 1):   # getBible 개역한글은 갈 1:10의 한 구절이 11절에 들어가 있다 (대한성서공회본으로 확인)
+        moved = '사람들에게 좋게 하랴 하나님께 좋게 하랴 '
+        assert moved in out[11]
+        out[10], out[11] = out[10].replace('이제 내가 ', '이제 내가 ' + moved), out[11].replace(moved, '')
     if (name, book, ch) == ('kjv', 47, 13):   # KJV는 고후 13장이 14절. 개역한글 번호(축도가 13절)에 맞추고 KJV 번호를 적어 둔다
         out[11] += ' (KJV 12절) ' + out[12]
         out[12], out[13] = '(KJV 13절) ' + out[13], '(KJV 14절) ' + out.pop(14)
@@ -710,6 +718,7 @@ PARTS = [
     {'file': 'rom-01-16', 'title': '로마서 1~16장', 'name': '로마서', 'book': 45, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': 'Ro.txt'},
     {'file': '1co-01-16', 'title': '고린도전서 1~16장', 'name': '고린도전서', 'book': 46, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': '1Co.txt'},
     {'file': '2co-01-13', 'title': '고린도후서 1~13장', 'name': '고린도후서', 'book': 47, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': '2Co.txt'},
+    {'file': 'gal-01-06', 'title': '갈라디아서 1~6장', 'name': '갈라디아서', 'book': 48, 'lang': 'gr', 'chs': range(1, 7), 'parse': parse_greek, 'src': 'Gal.txt'},
 ]
 
 manifest = []
