@@ -594,6 +594,8 @@ def parse_greek(src, ch):
         if int(ref[2:4]) != ch:
             continue
         lemma = ud.normalize('NFC', lemma)
+        if _word == 'ζηνᾶν':   # MorphGNT가 딛 3:13 이름 Ζηνᾶν(세나)의 첫 글자를 소문자로 적음 (SBLGNT는 대문자)
+            punct, _word = punct.replace('ζ', 'Ζ'), 'Ζηνᾶν'
         if _word == 'ἀναθήμασιν':   # MorphGNT가 눅 21:5의 ἀνάθημα(헌물)를 ἀνάθεμα(저주)로 적음
             lemma = 'ἀνάθημα'
         if lemma == 'δέω':   # MorphGNT는 δεῖ(해야 하다)와 δέομαι(간청하다)의 표제어도 δέω(매다)로 적음
@@ -758,6 +760,7 @@ PARTS = [
     {'file': '2th-01-03', 'title': '데살로니가후서 1~3장', 'name': '데살로니가후서', 'book': 53, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': '2Th.txt'},
     {'file': '1ti-01-06', 'title': '디모데전서 1~6장', 'name': '디모데전서', 'book': 54, 'lang': 'gr', 'chs': range(1, 7), 'parse': parse_greek, 'src': '1Ti.txt'},
     {'file': '2ti-01-04', 'title': '디모데후서 1~4장', 'name': '디모데후서', 'book': 55, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': '2Ti.txt'},
+    {'file': 'tit-01-03', 'title': '디도서 1~3장', 'name': '디도서', 'book': 56, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': 'Tit.txt'},
 ]
 
 manifest = []
