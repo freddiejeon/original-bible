@@ -606,9 +606,13 @@ def parse_greek(src, ch):
         if lemma == 'ὁράω' and nokey(_norm) == 'ειδως':   # MorphGNT는 εἰδώς(알다)의 표제어를 ὁράω(보다)로 적음
             lemma = 'οἶδα'
         sid = GR_FIX.get(lemma) or GR_EXACT.get(lemma) or GR_LOOSE.get(nokey(lemma))
+        if lemma == 'μήν':   # 스트롱은 불변화사(히 6:14 εἰ μήν, 참으로) G3375와 명사(달) G3376의 표제어가 같음
+            sid = 'G3375' if pos == 'X-' else 'G3376'
         ko = ''
         if sid:
             ko = lex_entry(sid, LEX_GR)
+            if lemma == 'Ἰησοῦς' and (src, ref[2:]) in (('Ac.txt', '0745'), ('Heb.txt', '0408')):   # 이 두 곳의 Ἰησοῦς는 여호수아
+                ko = '여호수아'
         else:
             unmatched[lemma] = 1
         parse = [m[c] for m, c in zip(G_MAPS, code) if c in m]
@@ -637,6 +641,12 @@ def parse_greek(src, ch):
     if src == '1Th.txt' and ch == 2:   # SBLGNT 살전 2:7 앞 일곱 단어(δυνάμενοι … ἀπόστολοι·)는 번역본의 6절, 2:12 앞 여섯 단어(παρακαλοῦντες … μαρτυρόμενοι,)는 11절 끝
         verses[6], verses[7] = verses[6] + verses[7][:7], verses[7][7:]
         verses[11], verses[12] = verses[11] + verses[12][:6], verses[12][6:]
+    if src == 'Heb.txt' and ch == 3:   # SBLGNT 히 3:10 앞 두 단어(τεσσεράκοντα ἔτη·)가 번역본의 9절 끝
+        verses[9], verses[10] = verses[9] + verses[10][:2], verses[10][2:]
+    if src == 'Heb.txt' and ch == 7:   # SBLGNT 히 7:20 끝 여덟 단어(οἱ μὲν γὰρ … γεγονότες,)가 번역본의 21절 첫머리
+        verses[20], verses[21] = verses[20][:-8], verses[20][-8:] + verses[21]
+    if src == 'Heb.txt' and ch == 12:   # SBLGNT 히 12:22 끝 단어(πανηγύρει)가 번역본의 23절 첫머리
+        verses[22], verses[23] = verses[22][:-1], verses[22][-1:] + verses[23]
     return verses
 
 
@@ -762,6 +772,7 @@ PARTS = [
     {'file': '2ti-01-04', 'title': '디모데후서 1~4장', 'name': '디모데후서', 'book': 55, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': '2Ti.txt'},
     {'file': 'tit-01-03', 'title': '디도서 1~3장', 'name': '디도서', 'book': 56, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': 'Tit.txt'},
     {'file': 'phm-01', 'title': '빌레몬서 1장', 'name': '빌레몬서', 'book': 57, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': 'Phm.txt'},
+    {'file': 'heb-01-13', 'title': '히브리서 1~13장', 'name': '히브리서', 'book': 58, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': 'Heb.txt'},
 ]
 
 manifest = []
