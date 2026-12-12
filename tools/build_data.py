@@ -632,7 +632,7 @@ def parse_greek(src, ch):
 # 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2, 겔 24:4~5)
 KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5, (44, 15): 26, (45, 9): 2}   # getBible 개역한글은 행 15:26을 25절에, 롬 9:2를 1절에 합쳐 둠
 
-# getBible 개역한글이 대한성서공회본과 낱말이 다른 곳 [권, 장, 절, 원래 글자, 고칠 글자] (맞춤법 차이와 침례/세례는 제외)
+# getBible 개역한글이 대한성서공회본과 낱말이 다른 곳 [권, 장, 절, 원래 글자, 고칠 글자] (맞춤법 차이는 제외. 침례→세례는 side_text에서 한꺼번에 바꿈)
 KO_FIX = json.loads((Path(__file__).parent / 'ko_fix.json').read_text(encoding='utf-8'))
 
 
@@ -666,6 +666,7 @@ def side_text(name, book, ch):
             if (b, c) == (book, ch):
                 assert out[v].count(old) == 1, (b, c, v, old)
                 out[v] = ' '.join(out[v].replace(old, new).split())
+        out = {v: t.replace('침례', '세례') for v, t in out.items()}   # 공회본은 모두 세례
     return out
 
 
