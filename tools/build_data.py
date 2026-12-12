@@ -753,6 +753,7 @@ PARTS = [
     {'file': 'php-01-04', 'title': '빌립보서 1~4장', 'name': '빌립보서', 'book': 50, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': 'Php.txt'},
     {'file': 'col-01-04', 'title': '골로새서 1~4장', 'name': '골로새서', 'book': 51, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': 'Col.txt'},
     {'file': '1th-01-05', 'title': '데살로니가전서 1~5장', 'name': '데살로니가전서', 'book': 52, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Th.txt'},
+    {'file': '2th-01-03', 'title': '데살로니가후서 1~3장', 'name': '데살로니가후서', 'book': 53, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': '2Th.txt'},
 ]
 
 manifest = []
