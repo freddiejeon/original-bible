@@ -632,6 +632,9 @@ def parse_greek(src, ch):
 # 개역한글이 앞 절과 합쳐 옮긴 절 (사 7:8~9, 30:1~2, 48:1~2, 렘 21:1~2, 겔 24:4~5)
 KO_MERGED = {(23, 7): 9, (23, 30): 2, (23, 48): 2, (24, 21): 2, (26, 24): 5, (44, 15): 26, (45, 9): 2}   # getBible 개역한글은 행 15:26을 25절에, 롬 9:2를 1절에 합쳐 둠
 
+# getBible 개역한글이 대한성서공회본과 낱말이 다른 곳 [권, 장, 절, 원래 글자, 고칠 글자] (맞춤법 차이와 침례/세례는 제외)
+KO_FIX = json.loads((Path(__file__).parent / 'ko_fix.json').read_text(encoding='utf-8'))
+
 
 def side_text(name, book, ch):
     d = json.loads((RAW / f'{name}-{book}-{ch}.json').read_text(encoding='utf-8'))
@@ -658,6 +661,11 @@ def side_text(name, book, ch):
     if (name, book, ch) == ('kjv', 47, 13):   # KJV는 고후 13장이 14절. 개역한글 번호(축도가 13절)에 맞추고 KJV 번호를 적어 둔다
         out[11] += ' (KJV 12절) ' + out[12]
         out[12], out[13] = '(KJV 13절) ' + out[13], '(KJV 14절) ' + out.pop(14)
+    if name == 'korean':
+        for b, c, v, old, new in KO_FIX:
+            if (b, c) == (book, ch):
+                assert out[v].count(old) == 1, (b, c, v, old)
+                out[v] = ' '.join(out[v].replace(old, new).split())
     return out
 
 
