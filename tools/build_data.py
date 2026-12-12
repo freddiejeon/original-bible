@@ -596,6 +596,11 @@ def parse_greek(src, ch):
         lemma = ud.normalize('NFC', lemma)
         if _word == 'ἀναθήμασιν':   # MorphGNT가 눅 21:5의 ἀνάθημα(헌물)를 ἀνάθεμα(저주)로 적음
             lemma = 'ἀνάθημα'
+        if lemma == 'δέω':   # MorphGNT는 δεῖ(해야 하다)와 δέομαι(간청하다)의 표제어도 δέω(매다)로 적음
+            if nokey(_norm) in ('δει', 'εδει', 'δεον', 'δειν', 'δεη'):
+                lemma = 'δεῖ'
+            elif re.match('δεομ|ε?δεηθ|εδειτο', nokey(_norm)):
+                lemma = 'δέομαι'
         sid = GR_FIX.get(lemma) or GR_EXACT.get(lemma) or GR_LOOSE.get(nokey(lemma))
         ko = ''
         if sid:
@@ -617,6 +622,10 @@ def parse_greek(src, ch):
         verses[11], verses[12] = verses[11] + verses[12][:5], verses[12][5:]
     if src == 'Gal.txt' and ch == 2:   # SBLGNT 갈 2:19 끝 두 단어(Χριστῷ συνεσταύρωμαι)가 번역본의 20절 첫머리
         verses[19], verses[20] = verses[19][:-2], verses[19][-2:] + verses[20]
+    if src == 'Eph.txt' and ch == 2:   # SBLGNT 엡 2:14 끝 여섯 단어(τὴν ἔχθραν ἐν τῇ σαρκὶ αὐτοῦ)가 번역본의 15절 첫머리
+        verses[14], verses[15] = verses[14][:-6], verses[14][-6:] + verses[15]
+    if src == 'Eph.txt' and ch == 5:   # SBLGNT 엡 5:14 앞 문장(πᾶν γὰρ … φῶς ἐστιν.)이 번역본의 13절 끝
+        verses[13], verses[14] = verses[13] + verses[14][:6], verses[14][6:]
     return verses
 
 
@@ -641,6 +650,11 @@ def side_text(name, book, ch):
         moved = '사람들에게 좋게 하랴 하나님께 좋게 하랴 '
         assert moved in out[11]
         out[10], out[11] = out[10].replace('이제 내가 ', '이제 내가 ' + moved), out[11].replace(moved, '')
+    if (name, book, ch) == ('korean', 44, 20):   # getBible 개역한글 행 20:4 '두기오'는 대한성서공회본에서 '두기고'
+        out[4] = out[4].replace('두기오', '두기고')
+    if (name, book, ch) == ('korean', 49, 2):   # getBible 개역한글 엡 2:5가 대한성서공회본(그리스도와 함께)과 다름
+        assert '그리스도 예수 안에서 살리셨고' in out[5]
+        out[5] = out[5].replace('그리스도 예수 안에서 살리셨고', '그리스도와 함께 살리셨고')
     if (name, book, ch) == ('kjv', 47, 13):   # KJV는 고후 13장이 14절. 개역한글 번호(축도가 13절)에 맞추고 KJV 번호를 적어 둔다
         out[11] += ' (KJV 12절) ' + out[12]
         out[12], out[13] = '(KJV 13절) ' + out[13], '(KJV 14절) ' + out.pop(14)
@@ -719,6 +733,7 @@ PARTS = [
     {'file': '1co-01-16', 'title': '고린도전서 1~16장', 'name': '고린도전서', 'book': 46, 'lang': 'gr', 'chs': range(1, 17), 'parse': parse_greek, 'src': '1Co.txt'},
     {'file': '2co-01-13', 'title': '고린도후서 1~13장', 'name': '고린도후서', 'book': 47, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': '2Co.txt'},
     {'file': 'gal-01-06', 'title': '갈라디아서 1~6장', 'name': '갈라디아서', 'book': 48, 'lang': 'gr', 'chs': range(1, 7), 'parse': parse_greek, 'src': 'Gal.txt'},
+    {'file': 'eph-01-06', 'title': '에베소서 1~6장', 'name': '에베소서', 'book': 49, 'lang': 'gr', 'chs': range(1, 7), 'parse': parse_greek, 'src': 'Eph.txt'},
 ]
 
 manifest = []
