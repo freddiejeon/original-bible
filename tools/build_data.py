@@ -628,6 +628,11 @@ def parse_greek(src, ch):
         verses[13], verses[14] = verses[13] + verses[14][:6], verses[14][6:]
     if src == 'Php.txt' and ch == 2:   # SBLGNT 빌 2:7 끝 다섯 단어(καὶ σχήματι εὑρεθεὶς ὡς ἄνθρωπος)가 번역본의 8절 첫머리
         verses[7], verses[8] = verses[7][:-5], verses[7][-5:] + verses[8]
+    if src == '1Th.txt' and ch == 1:   # SBLGNT 살전 1:2 끝 단어(ἀδιαλείπτως)가 번역본의 3절 첫머리
+        verses[2], verses[3] = verses[2][:-1], verses[2][-1:] + verses[3]
+    if src == '1Th.txt' and ch == 2:   # SBLGNT 살전 2:7 앞 일곱 단어(δυνάμενοι … ἀπόστολοι·)는 번역본의 6절, 2:12 앞 여섯 단어(παρακαλοῦντες … μαρτυρόμενοι,)는 11절 끝
+        verses[6], verses[7] = verses[6] + verses[7][:7], verses[7][7:]
+        verses[11], verses[12] = verses[11] + verses[12][:6], verses[12][6:]
     return verses
 
 
@@ -747,6 +752,7 @@ PARTS = [
     {'file': 'eph-01-06', 'title': '에베소서 1~6장', 'name': '에베소서', 'book': 49, 'lang': 'gr', 'chs': range(1, 7), 'parse': parse_greek, 'src': 'Eph.txt'},
     {'file': 'php-01-04', 'title': '빌립보서 1~4장', 'name': '빌립보서', 'book': 50, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': 'Php.txt'},
     {'file': 'col-01-04', 'title': '골로새서 1~4장', 'name': '골로새서', 'book': 51, 'lang': 'gr', 'chs': range(1, 5), 'parse': parse_greek, 'src': 'Col.txt'},
+    {'file': '1th-01-05', 'title': '데살로니가전서 1~5장', 'name': '데살로니가전서', 'book': 52, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Th.txt'},
 ]
 
 manifest = []
