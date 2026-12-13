@@ -786,6 +786,7 @@ PARTS = [
     {'file': '1jn-01-05', 'title': '요한일서 1~5장', 'name': '요한일서', 'book': 62, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Jn.txt'},
     {'file': '2jn-01', 'title': '요한이서 1장', 'name': '요한이서', 'book': 63, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '2Jn.txt'},
     {'file': '3jn-01', 'title': '요한삼서 1장', 'name': '요한삼서', 'book': 64, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '3Jn.txt'},
+    {'file': 'jud-01', 'title': '유다서 1장', 'name': '유다서', 'book': 65, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': 'Jud.txt'},
 ]
 
 manifest = []
