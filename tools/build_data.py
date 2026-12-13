@@ -613,6 +613,10 @@ def parse_greek(src, ch):
             ko = lex_entry(sid, LEX_GR)
             if lemma == 'Ἰησοῦς' and (src, ref[2:]) in (('Ac.txt', '0745'), ('Heb.txt', '0408')):   # 이 두 곳의 Ἰησοῦς는 여호수아
                 ko = '여호수아'
+            if lemma == 'Πύρρος':   # 행 20:4의 이름. 스트롱 번호는 형용사 πυρρός(붉은)와 같음
+                ko = '부로'
+        elif lemma == 'ἄμωμον':   # 계 18:13. 스트롱 사전에 없는 낱말
+            ko = '향료'
         else:
             unmatched[lemma] = 1
         parse = [m[c] for m, c in zip(G_MAPS, code) if c in m]
@@ -649,6 +653,12 @@ def parse_greek(src, ch):
         verses[22], verses[23] = verses[22][:-1], verses[22][-1:] + verses[23]
     if src == '1Pe.txt' and ch == 3:   # SBLGNT 벧전 3:16 앞 다섯 단어(ἀλλὰ μετὰ πραΰτητος καὶ φόβου,)가 번역본의 15절 끝
         verses[15], verses[16] = verses[15] + verses[16][:5], verses[16][5:]
+    if src == 'Rev.txt' and ch == 12:   # SBLGNT 계 12:18(καὶ ἐστάθη … τῆς θαλάσσης.)이 개역한글의 17절 끝 (KJV는 13:1 첫머리)
+        verses[17] += verses.pop(18)
+    if src == 'Rev.txt' and ch == 2:   # SBLGNT 계 2:28 앞 일곱 단어(ὡς κἀγὼ … τοῦ πατρός μου,)가 번역본의 27절 끝
+        verses[27], verses[28] = verses[27] + verses[28][:7], verses[28][7:]
+    if src == 'Rev.txt' and ch == 17:   # SBLGNT 계 17:9 끝 네 단어(καὶ βασιλεῖς ἑπτά εἰσιν·)가 번역본의 10절 첫머리
+        verses[9], verses[10] = verses[9][:-4], verses[9][-4:] + verses[10]
     if src == '1Jn.txt' and ch == 5:   # SBLGNT 요일 5:6 끝 열두 단어(καὶ τὸ πνεῦμά … ἡ ἀλήθεια.)가 개역한글의 7절, 5:7 전체(ὅτι τρεῖς εἰσιν οἱ μαρτυροῦντες,)가 8절 첫머리
         verses[6], verses[7], verses[8] = verses[6][:-12], verses[6][-12:], verses[7] + verses[8]
     return verses
@@ -787,6 +797,7 @@ PARTS = [
     {'file': '2jn-01', 'title': '요한이서 1장', 'name': '요한이서', 'book': 63, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '2Jn.txt'},
     {'file': '3jn-01', 'title': '요한삼서 1장', 'name': '요한삼서', 'book': 64, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '3Jn.txt'},
     {'file': 'jud-01', 'title': '유다서 1장', 'name': '유다서', 'book': 65, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': 'Jud.txt'},
+    {'file': 'rev-01-22', 'title': '요한계시록 1~22장', 'name': '요한계시록', 'book': 66, 'lang': 'gr', 'chs': range(1, 23), 'parse': parse_greek, 'src': 'Rev.txt'},
 ]
 
 manifest = []
