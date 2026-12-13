@@ -33,7 +33,7 @@ shutil.copytree(ROOT / 'app' / 'icons', SITE / 'icons', dirs_exist_ok=True)
     'name': '원어 대조 성경', 'short_name': '원어 성경', 'lang': 'ko', 'start_url': './', 'scope': './', 'display': 'standalone',
     'background_color': '#eef2f3', 'theme_color': '#14557b',
     'icons': [{'src': f'icons/icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': 'any maskable'} for s in (192, 512)],
-}, ensure_ascii=False, indent=1), encoding='utf-8')
+}, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')   # 줄바꿈이 사이트와 같아야 아래 해시가 맞는다
 (SITE / 'index.html').write_text(
     HEAD + '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14557b">'
     '<link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">'
@@ -41,11 +41,10 @@ shutil.copytree(ROOT / 'app' / 'icons', SITE / 'icons', dirs_exist_ok=True)
     # 새 버전이 설치되면 한 번 새로 고쳐 바로 보이게 한다. 처음 설치할 때는 새로 고치지 않는다
     "<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;"
     "navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});"
-    "navigator.serviceWorker.register('sw.js')}</script></body></html>", encoding='utf-8')
+    "navigator.serviceWorker.register('sw.js')}</script></body></html>", encoding='utf-8', newline='\n')
 files = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob('*')
                if p.is_file() and p.name not in ('sw.js', '.nojekyll') and p.parts[len(SITE.parts)] != 'audio')
-version = hashlib.sha1(b''.join((SITE / f).read_bytes() for f in files)).hexdigest()[:10]
-# 본문은 처음 열 때 모두 저장해 오프라인에서도 열리게 한다. 내용이 바뀌면 version이 바뀌어 새로 받는다.
-(SITE / 'sw.js').write_text((ROOT / 'app' / 'sw.js').read_text(encoding='utf-8')
-                            .replace('__VERSION__', version).replace('__FILES__', json.dumps(['./'] + files)), encoding='utf-8')
-print(f"{(ROOT / 'dist' / 'original-bible.html').stat().st_size // 1024} KB, 사이트 버전 {version}")
+# 본문은 처음 열 때 모두 저장해 오프라인에서도 열리게 한다. 그 뒤로는 해시가 바뀐 파일만 새로 받는다.
+hashes = json.dumps({f: hashlib.sha1((SITE / f).read_bytes()).hexdigest()[:12] for f in files})
+(SITE / 'sw.js').write_text((ROOT / 'app' / 'sw.js').read_text(encoding='utf-8').replace('__FILES__', hashes), encoding='utf-8', newline='\n')
+print(f"{(ROOT / 'dist' / 'original-bible.html').stat().st_size // 1024} KB, 사이트 파일 {len(files)}개")
