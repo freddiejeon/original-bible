@@ -35,7 +35,7 @@ def build():
             texts.setdefault(part['file'].split('-')[0], []).append([v['ko'] for v in c['verses']])
             for v in c['verses']:
                 for w, seg in ((w, s) for w in v['w'] for s in w['segs'] if s.get('sid')):
-                    for form in {bare(w['t']), bare(seg['x'])} - {bare(lemmas[seg['sid']])}:
+                    for form in sorted({bare(w['t']), bare(seg['x'])} - {bare(lemmas[seg['sid']])}):
                         sids = forms[seg['sid'][0]].setdefault(form, [])
                         if seg['sid'] not in sids:
                             sids.append(seg['sid'])
