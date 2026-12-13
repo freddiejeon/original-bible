@@ -25,7 +25,7 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--ui); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
 button { font: inherit; color: inherit; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
@@ -40,7 +40,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #where i { font-style: normal; }
 @media (max-width: 419px) { #where { font-size: 14.5px; gap: .2em; } #where i { display: none; } }
 #findBtn { margin-left: auto; flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-#setBtn { flex: none; }
+#setBtn, #mineBtn { flex: none; }
+#set .mine-row { display: none; }
 @media (max-width: 599px) {
   .bar { padding-block: 6px; }
   .bar-in { flex-wrap: nowrap; gap: 8px; }
@@ -48,6 +49,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   #prev, #next, #findBtn, #setBtn { padding-inline: 8px; }
   #prev, #next { min-width: 38px; }
   .bar .set { width: 100%; border-inline: 0; }
+  #mineBtn { display: none; } #set .mine-row { display: flex; margin-bottom: 14px; } .mine-row .chip { flex: 1; color: var(--ink); }
   .bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .set { position: absolute; top: 100%; right: max(0px, calc((100% - 1212px) / 2)); width: min(340px, 100%); background: var(--surface); border: 1px solid var(--line); border-top: 0; padding: 14px 16px 16px; }
@@ -84,12 +86,25 @@ mark { background: var(--tint); color: inherit; font-weight: 700; }
 .hit span { display: block; font: calc(16px * var(--scale))/1.65 var(--ko); word-break: keep-all; }
 @media (max-width: 639px) { .pick { height: 100dvh; border: 0; } }
 
+/* 절 책갈피·메모, 내 기록 */
+.pick.vs { height: fit-content; width: min(520px, calc(100% - 24px)); margin: max(12px, 10dvh) auto auto; border: 1px solid var(--line); }
+.vs .pick-in { display: flex; flex-direction: column; gap: 10px; }
+.vs .ko, .vs p { margin: 0; }
+.vs label { font-size: 13px; color: var(--muted); }
+.vs textarea { display: block; width: 100%; min-height: 7em; margin-top: 4px; resize: vertical; font: 16px/1.6 var(--ui); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; }
+.pick-top .title { margin: 0; align-self: center; font: 600 16px/1.4 var(--ui); }
+.keep { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .keep .hit { border: 0; min-width: 0; }
+.hit .memo-text { font: 15.5px/1.6 var(--ui); white-space: pre-wrap; overflow-wrap: anywhere; } .hit .memo-text + span { font-size: 14px; color: var(--muted); }
+.memo { display: block; width: 100%; text-align: start; border: 0; border-left: 2px solid var(--accent); background: var(--surface); padding: 8px 12px; font: calc(14.5px * var(--scale))/1.6 var(--ui); white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+.memo[hidden] { display: none; }
+.num svg { margin: 5px 0 0 2px; }
+
 main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 70ch; }
 .lead b { color: var(--verb); font-weight: 600; }
 .verse { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; border: 0; background: transparent; border-radius: 4px; padding: 0; min-height: 44px; align-self: start; text-align: start; cursor: pointer; display: flex; align-items: flex-start; }
+.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; border: 0; background: transparent; border-radius: 4px; padding: 0; min-height: 44px; align-self: start; text-align: start; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; }
 .verse.here .num span { background: var(--accent); color: var(--surface); border-radius: 4px; padding: 0 6px; margin-left: -6px; }
 .ends { display: flex; gap: 10px; margin-top: 20px; }
 .ends .chip { flex: 1; min-height: 52px; font-size: 15px; color: var(--ink); background: var(--surface); }
@@ -156,16 +171,18 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
     <button class="chip" id="next" aria-label="다음 장">›</button>
   </div>
   <button class="chip" id="findBtn" aria-haspopup="dialog" aria-label="검색"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.5 11.5 16 16"/></svg><span>검색</span></button>
+  <button class="chip" id="mineBtn" data-mine aria-haspopup="dialog">내 기록</button>
   <button class="chip" id="setBtn" aria-expanded="false" aria-controls="set" aria-label="보기 설정">보기<span> 설정</span></button>
 </div>
 <div class="set" id="set" hidden>
+  <div class="row mine-row"><button class="chip" data-mine aria-haspopup="dialog">내 기록 (책갈피, 메모, 단어장) ›</button></div>
   <p>표시할 내용</p>
   <div class="row" id="toggles"></div>
   <p>글자 크기</p>
   <div class="row" id="sizes"><button class="chip" data-size="-1" aria-label="글자 작게">가−</button><span id="size"></span><button class="chip" data-size="1" aria-label="글자 크게">가+</button></div>
 </div></header>
 <main>
-  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 절 번호를 누르면 그 절의 주소가 복사됩니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
+  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 절 번호를 누르면 책갈피와 메모를 남기거나 그 절의 주소를 복사할 수 있습니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
   <div id="verses"></div>
   <nav class="ends" id="ends" aria-label="장 이동"></nav>
   <details>
@@ -182,6 +199,12 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
 </main>
 <dialog class="pick" id="pick" aria-label="책, 장, 절 고르기"><div class="pick-top" id="pickTop"></div><div class="pick-in" id="pickIn"></div></dialog>
 <dialog class="pick" id="find" aria-label="검색"><div class="pick-top"><form class="find-form" id="findForm"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="본문, 구절, 원어, 스트롱 번호" aria-label="찾을 말" autofocus></form><button class="close" data-x aria-label="닫기">×</button></div><div class="pick-in" id="findIn"><p class="lead">찾을 말을 넣어 주세요.</p><ul class="lead"><li>한국어 본문: 여호와의 사자</li><li>구절: 요 3:16, 시편 23편</li><li>원어: ברא, λόγος (모음과 강세 부호는 없어도 됩니다)</li><li>스트롱 번호: H1254, G26</li></ul></div></dialog>
+<dialog class="pick vs" id="vs" aria-label="절 책갈피와 메모"><div class="pick-top"><p class="title" id="vsTitle"></p><button class="close" data-x aria-label="닫기">×</button></div><div class="pick-in">
+  <p class="ko" id="vsKo"></p>
+  <div class="row"><button class="chip" id="vsMark"></button><button class="chip" id="vsCopy"></button></div>
+  <label>메모 (쓰는 대로 저장됩니다)<textarea id="vsMemo"></textarea></label>
+  <p class="lead" id="vsMsg" role="status"></p></div></dialog>
+<dialog class="pick" id="mine" aria-label="내 기록"><div class="pick-top" id="mineTop"></div><div class="pick-in" id="mineIn"></div></dialog>
 <dialog class="pick" id="conc" aria-label="같은 낱말이 나온 절"><div class="pick-top" id="concTop"></div><div class="pick-in" id="concIn"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
@@ -267,7 +290,7 @@ const HELP = {
 };
 
 function load(key, fallback) { try { const v = localStorage.getItem('ob.' + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
-function save(key, val) { try { localStorage.setItem('ob.' + key, JSON.stringify(val)); } catch (e) {} }
+function save(key, val) { try { localStorage.setItem('ob.' + key, JSON.stringify(val)); return true; } catch (e) { return false; } }
 
 const state = Object.assign({ part: 0, ch: 0, ko: true, en: true, pron: true, gloss: true, accent: false, scale: 1 }, load('state', {}));
 if (!MANIFEST[state.part] || !MANIFEST[state.part].chapters[state.ch]) { state.part = 0; state.ch = 0; }
@@ -398,16 +421,97 @@ function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; c
 function markVerse(n) {
   here = n;
   document.querySelectorAll('.verse').forEach((e, i) => e.classList.toggle('here', DATA.chapters[state.ch].verses[i].n === n));
-  const at = now(), hash = '#' + slug(at, n), ref = FLAT[at].id + ' ' + n + '절';
-  try { history.replaceState(history.state, '', hash); } catch (e) {}
-  const fail = () => toast(ref + ' 주소: ' + SITE + hash);
-  try { navigator.clipboard.writeText(SITE + hash).then(() => toast(ref + ' 주소를 복사했습니다.'), fail); } catch (e) { fail(); }
+  try { history.replaceState(history.state, '', '#' + slug(now(), n)); } catch (e) {}
 }
+
+// ---------- 책갈피·메모·단어장: 이 기기에만 저장한다 ----------
+// ob.verses = { 'gen-1-3': { b: 책갈피 시각, m: 메모, mt: 메모 시각 } }, ob.words = { H1254: { l: 표제어, ko: 뜻, at: 'gen-1-1', t: 시각 } }
+// 다른 탭에서 바꾼 것을 덮어쓰지 않도록 쓸 때마다 새로 읽는다
+const kept = key => load(key, null) || {};
+const UNSAVED = '이 기기에 저장하지 못했습니다. 브라우저의 저장 공간이나 비공개 모드를 확인해 주세요.';
+function keepVerse(key, change) {
+  const all = kept('verses'), x = Object.assign(all[key] || {}, change);
+  if (x.b || x.m) all[key] = x; else delete all[key];
+  return save('verses', all);
+}
+function keepWord(sid, word) {
+  const all = kept('words');
+  if (word) all[sid] = word; else delete all[sid];
+  return save('words', all);
+}
+const RIBBON = '<svg width="11" height="15" viewBox="0 0 11 15" fill="currentColor" aria-hidden="true"><path d="M0 0h11v15L5.5 10.5 0 15z"/></svg>';
+const numHtml = (n, x) => `<span>${n}</span>` + (x && x.b ? RIBBON : '');
+const numLabel = (n, x) => n + '절' + (x && x.b ? ', 책갈피 있음' : '') + '. 책갈피, 메모, 주소 복사';
+let vq = null;
+function openVerse(n) {
+  markVerse(n);
+  const at = now(), v = DATA.chapters[state.ch].verses.find(v => v.n === n), key = slug(at, n), x = kept('verses')[key] || {};
+  vq = { key, n };
+  $('vsTitle').textContent = FLAT[at].id + ' ' + n + '절';
+  $('vsKo').textContent = v.ko;
+  $('vsMemo').value = x.m || '';
+  $('vsCopy').textContent = '주소 복사';
+  $('vsMsg').textContent = '';
+  drawVerse(x);
+  openLayer('vs');
+}
+function drawVerse(x) {
+  $('vsMark').setAttribute('aria-pressed', !!x.b);
+  $('vsMark').textContent = x.b ? '책갈피 빼기' : '책갈피 꽂기';
+  const num = document.querySelector(`.num[data-n="${vq.n}"]`), memo = document.querySelector(`.memo[data-n="${vq.n}"]`);
+  num.innerHTML = numHtml(vq.n, x); num.setAttribute('aria-label', numLabel(vq.n, x));
+  memo.textContent = x.m || ''; memo.hidden = !x.m;
+}
+function changeVerse(change) {
+  $('vsMsg').textContent = keepVerse(vq.key, change) ? '' : UNSAVED;
+  drawVerse(kept('verses')[vq.key] || {});
+}
+$('vsMark').addEventListener('click', () => changeVerse({ b: (kept('verses')[vq.key] || {}).b ? 0 : Date.now() }));
+$('vsMemo').addEventListener('input', () => { const m = $('vsMemo').value; changeVerse(m.trim() ? { m, mt: Date.now() } : { m: '', mt: 0 }); });
+$('vsCopy').addEventListener('click', () => {
+  const url = SITE + '#' + vq.key, fail = () => $('vsMsg').textContent = '주소: ' + url;
+  try { navigator.clipboard.writeText(url).then(() => $('vsCopy').textContent = '복사했습니다', fail); } catch (e) { fail(); }
+});
+$('vs').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+$('vs').addEventListener('click', e => { if (e.target === $('vs') || e.target.closest('[data-x]')) closeLayer(); });
+
+let mineTab = 'b';
+async function openMine() {
+  const tab = mineTab, vs = Object.entries(kept('verses')), ws = Object.entries(kept('words')).sort((a, b) => b[1].t - a[1].t);
+  const marks = vs.filter(([, x]) => x.b).sort((a, b) => b[1].b - a[1].b), memos = vs.filter(([, x]) => x.m).sort((a, b) => b[1].mt - a[1].mt);
+  $('mineTop').innerHTML = [['b', '책갈피', marks], ['m', '메모', memos], ['w', '단어장', ws]].map(([k, t, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${k === tab}">${t} ${l.length}</button>`).join('') +
+    '<button class="close" data-x aria-label="닫기">×</button>';
+  openLayer('mine');
+  const place = key => { const [code, ch, v] = key.split('-'), b = BOOKS.find(b => b.code === code); return { b, ch: +ch, v: +v, p: (b.start + +ch - 1) * 200 + +v }; };
+  const list = tab === 'b' ? marks : memos, del = key => `<button class="chip" style="flex:none" data-del="${esc(key)}">빼기</button>`;
+  let html;
+  if (tab === 'w') html = ws.map(([sid, x]) => { const { p } = place(x.at); return `<div class="keep">${wordRow(sid, x.l, x.ko, `${FLAT[Math.floor(p / 200)].id} ${p % 200}절에서 담음`)}${del(sid)}</div>`; }).join('');
+  else try {
+    html = (await Promise.all(list.map(async ([key, x]) => {
+      const q = place(key), text = (await getJson('ko/' + q.b.code + '.json'))[q.ch - 1][q.v - 1];
+      return tab === 'b' ? `<div class="keep">${hitRow(q, '', esc(text))}${del(key)}</div>` : hitRow(q, '', esc(x.m)).replace('<span>', '<span class="memo-text">').replace('</button>', `<span>${esc(text)}</span></button>`);
+    }))).join('');
+  } catch (e) { html = FAILED; }
+  if (tab !== mineTab || layer !== 'mine') return;
+  const empty = { b: '절 번호를 누르고 「책갈피 꽂기」를 누르면 여기에 모입니다.', m: '절 번호를 누르고 메모를 쓰면 여기에 모입니다.', w: '원어 단어를 누르고 「단어장에 담기」를 누르면 여기에 모입니다.' };
+  $('mineIn').innerHTML = (html || `<p class="lead">${empty[tab]}</p>`) + '<p class="lead" style="margin-top:16px">기록은 지금 쓰는 기기의 이 브라우저에만 저장됩니다. 브라우저의 사이트 자료를 지우면 함께 사라집니다.</p>';
+}
+$('mine').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+$('mine').addEventListener('click', e => {
+  if (e.target === $('mine')) return closeLayer();
+  const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if ('x' in d) closeLayer();
+  else if (d.tab) { mineTab = d.tab; $('mine').scrollTop = 0; openMine(); }
+  else if (d.del) { if (mineTab === 'w') keepWord(d.del); else { keepVerse(d.del, { b: 0 }); renderVerses(); } openMine(); }
+  else if (d.p) nav(Math.floor(d.p / 200), d.p % 200);
+  else if (d.sid) { const x = kept('words')[d.sid]; openConc(d.sid, x.l, x.ko, 0); }
+});
+document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openMine(); }));
 
 function renderVerses() {
   if (!DATA) return;
   const c = DATA.chapters[state.ch];
-  const solo = !state.ko && !state.en;
+  const solo = !state.ko && !state.en, mine = kept('verses');
   $('verses').innerHTML = c.verses.map((v, vi) => {
     const words = v.w.map((w, wi) => {
       const verb = w.segs.some(s => s.pos === '동사');
@@ -415,9 +519,11 @@ function renderVerses() {
         (state.pron ? `<span class="p">${esc(w.hg)}</span>` : '') + (state.gloss ? `<span class="g">${esc(w.gl)}</span>` : '') + '</button>';
     }).join('');
     const trans = (state.ko ? `<p class="ko">${esc(v.ko)}</p>` : '') + (state.en ? `<p class="en">${esc(v.en)}</p>` : '');
-    return `<article class="verse${v.n === here ? ' here' : ''}"><button class="num" data-n="${v.n}" aria-label="${v.n}절 주소 복사"><span>${v.n}</span></button><div class="body${solo ? ' solo' : ''}">` +
+    const x = mine[slug(now(), v.n)];
+    return `<article class="verse${v.n === here ? ' here' : ''}"><button class="num" data-n="${v.n}" aria-label="${numLabel(v.n, x)}">${numHtml(v.n, x)}</button><div class="body${solo ? ' solo' : ''}">` +
       (solo ? '' : `<div class="trans">${trans}</div>`) +
-      (words ? `<div class="words ${c.lang}">${words}</div>` : `<p class="lead">원어 본문(${c.lang === 'gr' ? 'SBLGNT' : 'WLC'})에는 이 절이 없습니다.</p>`) + '</div></article>';
+      (words ? `<div class="words ${c.lang}">${words}</div>` : `<p class="lead">원어 본문(${c.lang === 'gr' ? 'SBLGNT' : 'WLC'})에는 이 절이 없습니다.</p>`) + '</div>' +
+      `<button class="memo" data-n="${v.n}" style="grid-column:2"${x && x.m ? '' : ' hidden'}>${x && x.m ? esc(x.m) : ''}</button></article>`;
   }).join('');
 }
 
@@ -438,7 +544,7 @@ function openWord(vi, wi, btn, by) {
       (s.sid ? `<span class="sid">Strong ${esc(s.sid)}</span>` : '') + `</div>` +
       `<div class="parse"><span class="tag pos">${esc(s.pos)}</span>${s.parse.map(p => `<span class="tag">${esc(p)}</span>`).join('')}</div>` +
       (e && e.def ? `<p class="def" lang="en">${esc(e.def.trim())}</p>` : '') +
-      (s.sid ? `<button class="chip conc-btn" data-sid="${esc(s.sid)}">같은 낱말이 나온 절 보기</button>` : '') + `</section>`;
+      (s.sid ? `<div class="row"><button class="chip conc-btn" data-sid="${esc(s.sid)}">같은 낱말이 나온 절 보기</button><button class="chip keep-btn" data-sid="${esc(s.sid)}"></button></div>` : '') + `</section>`;
   }).join('');
   const help = [...terms].map(t => `<p class="help"><b>${esc(t)}</b>: ${esc(HELP[lang][t])}</p>`).join('');
   $('sheetIn').innerHTML = `<div class="sh-top"><div><div class="sh-word ${lang}">${esc(show(w.t, lang))}</div>` +
@@ -463,6 +569,12 @@ function openWord(vi, wi, btn, by) {
     const e = DATA.lex[seg.sid];
     b.onclick = () => openConc(seg.sid, e ? e.lemma : seg.x, seg.ko, now() * 200 + c.verses[vi].n);
     places(seg.sid).then(list => { b.textContent = list.length > 1 ? `같은 낱말이 나온 절 ${list.length.toLocaleString()}곳 ›` : '성경에서 이 절에만 나오는 낱말입니다'; b.disabled = list.length < 2; }, () => {});
+  });
+  $('sheetIn').querySelectorAll('.keep-btn').forEach(b => {
+    const sid = b.dataset.sid, seg = w.segs.find(s => s.sid === sid), e = DATA.lex[sid];
+    const draw = () => { const on = !!kept('words')[sid]; b.setAttribute('aria-pressed', on); b.textContent = on ? '단어장에서 빼기' : '단어장에 담기'; };
+    b.onclick = () => { if (!keepWord(sid, kept('words')[sid] ? null : { l: e ? e.lemma : seg.x, ko: seg.ko, at: slug(now(), c.verses[vi].n), t: Date.now() })) toast(UNSAVED); draw(); };
+    draw();
   });
   $('sheet').scrollTop = 0;
   ((by && $('sheetIn').querySelector(`.sh-nav [data-by="${by}"]:enabled`)) || $('close')).focus({ preventScroll: true });
@@ -490,6 +602,7 @@ const selectBox = (id, label, all, total, opts, val) => `<select data-f="${id}" 
   opts.map(([v, name, k]) => `<option value="${esc(v)}"${String(v) === val ? ' selected' : ''}>${esc(name)} (${k})</option>`).join('') + '</select>';
 const bookBox = (list, val) => selectBox('book', '책 고르기', '모든 책', list.length, count(list, x => [bookOf(x)]).map(([b, k]) => [b, BOOKS[b].name, k]), val);
 const hitRow = (x, note, html) => `<button class="hit" data-p="${x.p}"><b>${esc(FLAT[Math.floor(x.p / 200)].id)} ${x.p % 200}절</b>${note}<span>${html}</span></button>`;
+const wordRow = (sid, lemma, ko, note) => `<button class="hit" data-sid="${esc(sid)}"><span class="seg-head" style="display:flex"><i class="seg-x ${sid[0] === 'H' ? 'he' : 'gr'}" style="font-style:normal" dir="auto">${esc(lemma)}</i><b style="font-size:15px;color:var(--ink)">${esc(ko)}</b><small>Strong ${esc(sid)} · ${esc(note)}</small></span></button>`;
 const moreBtn = left => left > 0 ? `<button class="chip whole" data-more style="margin-top:12px">더 보기 (${left.toLocaleString()}곳 남음)</button>` : '';
 
 let cq = null, jump = null;
@@ -606,7 +719,7 @@ function drawFind() {
   }
   if (q.words) {
     $('findIn').innerHTML = (q.words.length ? `<p class="lead">원어 낱말 ${q.words.length.toLocaleString()}개. 누르면 나온 절을 모두 보여 줍니다.</p>` : none) +
-      q.words.slice(0, q.shown).map(([sid, lemma, ko, n]) => `<button class="hit" data-sid="${esc(sid)}"><span class="seg-head" style="display:flex"><i class="seg-x ${sid[0] === 'H' ? 'he' : 'gr'}" style="font-style:normal" dir="auto">${esc(lemma)}</i><b style="font-size:15px;color:var(--ink)">${esc(ko)}</b><small>Strong ${esc(sid)} · ${n.toLocaleString()}곳</small></span></button>`).join('') +
+      q.words.slice(0, q.shown).map(([sid, lemma, ko, n]) => wordRow(sid, lemma, ko, n.toLocaleString() + '곳')).join('') +
       moreBtn(q.words.length - q.shown).replace('곳 남음', '개 남음');
     return;
   }
@@ -664,8 +777,8 @@ $('set').addEventListener('click', e => {
   save('state', state);
 });
 $('verses').addEventListener('click', e => {
-  const b = e.target.closest('.w, .num'); if (!b) return;
-  if (b.dataset.n) markVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
+  const b = e.target.closest('.w, .num, .memo'); if (!b) return;
+  if (b.dataset.n) openVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && !document.querySelector('dialog[open]')) closeLayer(); });
 addEventListener('popstate', () => {
