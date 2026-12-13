@@ -603,7 +603,7 @@ def parse_greek(src, ch):
                 lemma = 'δεῖ'
             elif re.match('δεομ|ε?δεηθ|εδειτο', nokey(_norm)):
                 lemma = 'δέομαι'
-        if lemma == 'ὁράω' and nokey(_norm) == 'ειδως':   # MorphGNT는 εἰδώς(알다)의 표제어를 ὁράω(보다)로 적음
+        if lemma == 'ὁράω' and nokey(_norm) in ('ειδως', 'ειδοτας'):   # MorphGNT는 εἰδώς(알다)와 벧후 1:12 εἰδότας의 표제어를 ὁράω(보다)로 적음
             lemma = 'οἶδα'
         sid = GR_FIX.get(lemma) or GR_EXACT.get(lemma) or GR_LOOSE.get(nokey(lemma))
         if lemma == 'μήν':   # 스트롱은 불변화사(히 6:14 εἰ μήν, 참으로) G3375와 명사(달) G3376의 표제어가 같음
@@ -777,6 +777,7 @@ PARTS = [
     {'file': 'heb-01-13', 'title': '히브리서 1~13장', 'name': '히브리서', 'book': 58, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': 'Heb.txt'},
     {'file': 'jas-01-05', 'title': '야고보서 1~5장', 'name': '야고보서', 'book': 59, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': 'Jas.txt'},
     {'file': '1pe-01-05', 'title': '베드로전서 1~5장', 'name': '베드로전서', 'book': 60, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Pe.txt'},
+    {'file': '2pe-01-03', 'title': '베드로후서 1~3장', 'name': '베드로후서', 'book': 61, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': '2Pe.txt'},
 ]
 
 manifest = []
