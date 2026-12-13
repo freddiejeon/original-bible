@@ -649,6 +649,8 @@ def parse_greek(src, ch):
         verses[22], verses[23] = verses[22][:-1], verses[22][-1:] + verses[23]
     if src == '1Pe.txt' and ch == 3:   # SBLGNT 벧전 3:16 앞 다섯 단어(ἀλλὰ μετὰ πραΰτητος καὶ φόβου,)가 번역본의 15절 끝
         verses[15], verses[16] = verses[15] + verses[16][:5], verses[16][5:]
+    if src == '1Jn.txt' and ch == 5:   # SBLGNT 요일 5:6 끝 열두 단어(καὶ τὸ πνεῦμά … ἡ ἀλήθεια.)가 개역한글의 7절, 5:7 전체(ὅτι τρεῖς εἰσιν οἱ μαρτυροῦντες,)가 8절 첫머리
+        verses[6], verses[7], verses[8] = verses[6][:-12], verses[6][-12:], verses[7] + verses[8]
     return verses
 
 
@@ -778,6 +780,7 @@ PARTS = [
     {'file': 'jas-01-05', 'title': '야고보서 1~5장', 'name': '야고보서', 'book': 59, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': 'Jas.txt'},
     {'file': '1pe-01-05', 'title': '베드로전서 1~5장', 'name': '베드로전서', 'book': 60, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Pe.txt'},
     {'file': '2pe-01-03', 'title': '베드로후서 1~3장', 'name': '베드로후서', 'book': 61, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': '2Pe.txt'},
+    {'file': '1jn-01-05', 'title': '요한일서 1~5장', 'name': '요한일서', 'book': 62, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Jn.txt'},
 ]
 
 manifest = []
