@@ -25,7 +25,7 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--ui); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
 button { font: inherit; color: inherit; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
@@ -37,11 +37,16 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .chip[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--ink); font-weight: 500; }
 #where { color: var(--ink); background: var(--paper); font-size: 16px; font-weight: 500; white-space: nowrap; display: flex; gap: .3em; min-width: 0; align-items: center; }
 #where span { overflow: hidden; text-overflow: ellipsis; }
-#setBtn { margin-left: auto; flex: none; }
+#where i { font-style: normal; }
+@media (max-width: 419px) { #where { font-size: 14.5px; gap: .2em; } #where i { display: none; } }
+#findBtn { margin-left: auto; flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+#setBtn { flex: none; }
 @media (max-width: 599px) {
   .bar { padding-block: 6px; }
   .bar-in { flex-wrap: nowrap; gap: 8px; }
-  #where { padding-inline: 10px; } #setBtn span { display: none; }
+  #where { padding-inline: 8px; } #setBtn span, #findBtn span { display: none; }
+  #prev, #next, #findBtn, #setBtn { padding-inline: 8px; }
+  #prev, #next { min-width: 38px; }
   .bar .set { width: 100%; border-inline: 0; }
   .bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -65,6 +70,9 @@ html:has(.pick[open]) { overflow: hidden; }
 .grid.books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .grid .chip { color: var(--ink); padding-inline: 4px; }
 .whole { width: 100%; margin-bottom: 10px; color: var(--ink); }
+.find-form { display: flex; flex: 1; gap: 6px; min-width: 0; }
+.find-form input { flex: 1; min-width: 0; font: 16px/1.4 var(--ui); color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; min-height: 44px; }
+mark { background: var(--tint); color: inherit; font-weight: 700; }
 .conc-btn { align-self: flex-start; color: var(--accent); border-color: var(--accent); }
 .pick-top .seg-head { min-width: 0; align-items: center; }
 .conc-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -144,6 +152,7 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
     <button class="chip" id="where" aria-haspopup="dialog" aria-label="책, 장, 절 고르기"></button>
     <button class="chip" id="next" aria-label="다음 장">›</button>
   </div>
+  <button class="chip" id="findBtn" aria-haspopup="dialog" aria-label="검색"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.5 11.5 16 16"/></svg><span>검색</span></button>
   <button class="chip" id="setBtn" aria-expanded="false" aria-controls="set" aria-label="보기 설정">보기<span> 설정</span></button>
 </div>
 <div class="set" id="set" hidden>
@@ -169,6 +178,7 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
   </details>
 </main>
 <dialog class="pick" id="pick" aria-label="책, 장, 절 고르기"><div class="pick-top" id="pickTop"></div><div class="pick-in" id="pickIn"></div></dialog>
+<dialog class="pick" id="find" aria-label="검색"><div class="pick-top"><form class="find-form" id="findForm"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="본문, 구절, 원어, 스트롱 번호" aria-label="찾을 말" autofocus></form><button class="close" data-x aria-label="닫기">×</button></div><div class="pick-in" id="findIn"><p class="lead">찾을 말을 넣어 주세요.</p><ul class="lead"><li>한국어 본문: 여호와의 사자</li><li>구절: 요 3:16, 시편 23편</li><li>원어: ברא, λόγος (모음과 강세 부호는 없어도 됩니다)</li><li>스트롱 번호: H1254, G26</li></ul></div></dialog>
 <dialog class="pick" id="conc" aria-label="같은 낱말이 나온 절"><div class="pick-top" id="concTop"></div><div class="pick-in" id="concIn"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
@@ -298,14 +308,14 @@ function openLayer(id) {
   if (layer !== id) hideLayer();
   if (!inLayer()) try { history.pushState({ layer: 1 }, ''); } catch (e) {}
   layer = id;
-  if (id === 'pick') { if (!$('pick').open) $('pick').showModal(); } else $(id).hidden = false;
+  if ($(id).showModal) { if (!$(id).open) $(id).showModal(); } else $(id).hidden = false;
   $('setBtn').setAttribute('aria-expanded', id === 'set');
 }
 function hideLayer() {
   if ($('conc').open) $('conc').close();
   if (!layer) return;
   const id = layer; layer = null;
-  if (id === 'pick') $('pick').close(); else $(id).hidden = true;
+  if ($(id).close) $(id).close(); else $(id).hidden = true;
   $('setBtn').setAttribute('aria-expanded', false);
   if (id !== 'sheet') return;
   if (player) player.pause();
@@ -330,7 +340,7 @@ async function goTo(at, v) {
   hideLayer();
   const { pi: part, ci: ch } = FLAT[at];
   state.part = part; state.ch = ch; save('state', state);
-  $('where').innerHTML = `<span>${esc(BOOKS[FLAT[at].b].name)}</span>${esc(FLAT[at].label)} ▾`;
+  $('where').innerHTML = `<span>${esc(BOOKS[FLAT[at].b].name)}</span>${esc(FLAT[at].label)}<i> ▾</i>`;
   $('prev').disabled = at === 0; $('next').disabled = at === FLAT.length - 1;
   $('ends').innerHTML = '';
   try {
@@ -437,7 +447,8 @@ function openWord(vi, wi, btn) {
   if ($('play')) $('play').onclick = () => playWord(w.a);
   $('sheetIn').querySelectorAll('.conc-btn').forEach(b => {
     const seg = w.segs.find(s => s.sid === b.dataset.sid);
-    b.onclick = () => openConc(seg, lang, c.verses[vi].n);
+    const e = DATA.lex[seg.sid];
+    b.onclick = () => openConc(seg.sid, e ? e.lemma : seg.x, seg.ko, now() * 200 + c.verses[vi].n);
     places(seg.sid).then(list => { b.textContent = list.length > 1 ? `같은 낱말이 나온 절 ${list.length.toLocaleString()}곳 ›` : '성경에서 이 절에만 나오는 낱말입니다'; b.disabled = list.length < 2; }, () => {});
   });
   $('sheet').scrollTop = 0;
@@ -459,23 +470,29 @@ async function places(sid) {
   for (const [ko, gaps] of d[sid]) { let p = 0; for (const g of gaps) { p += g; if (m.has(p)) m.get(p).push(ko); else m.set(p, [ko]); } }
   return [...m].map(([p, ko]) => ({ p, ko })).sort((a, b) => a.p - b.p);
 }
+const bookOf = x => FLAT[Math.floor(x.p / 200)].b;
+const count = (list, keys) => { const m = new Map(); list.forEach(x => keys(x).forEach(k => m.set(k, (m.get(k) || 0) + 1))); return [...m]; };
+const selectBox = (id, label, all, total, opts, val) => `<select data-f="${id}" aria-label="${label}"><option value="">${all} (${total})</option>` +
+  opts.map(([v, name, k]) => `<option value="${esc(v)}"${String(v) === val ? ' selected' : ''}>${esc(name)} (${k})</option>`).join('') + '</select>';
+const bookBox = (list, val) => selectBox('book', '책 고르기', '모든 책', list.length, count(list, x => [bookOf(x)]).map(([b, k]) => [b, BOOKS[b].name, k]), val);
+const hitRow = (x, note, html) => `<button class="hit" data-p="${x.p}"><b>${esc(FLAT[Math.floor(x.p / 200)].id)} ${x.p % 200}절</b>${note}<span>${html}</span></button>`;
+const moreBtn = left => left > 0 ? `<button class="chip whole" data-more style="margin-top:12px">더 보기 (${left.toLocaleString()}곳 남음)</button>` : '';
+
 let cq = null, jump = null;
-async function openConc(seg, lang, n) {
-  const e = DATA.lex[seg.sid], mine = cq = { from: now() * 200 + n, book: '', ko: '', shown: 50 };
-  $('concTop').innerHTML = `<div class="seg-head"><span class="seg-x ${lang}" dir="auto">${esc(e ? e.lemma : seg.x)}</span><span class="seg-ko">${esc(seg.ko)}</span><span class="sid">Strong ${esc(seg.sid)}</span></div><button class="close" data-x aria-label="닫기">×</button>`;
+// from: 보던 절의 자리. 검색에서 열면 0
+async function openConc(sid, lemma, ko, from) {
+  const lang = sid[0] === 'H' ? 'he' : 'gr', mine = cq = { from, book: '', ko: '', shown: 50 };
+  $('concTop').innerHTML = `<div class="seg-head"><span class="seg-x ${lang}" dir="auto">${esc(lemma)}</span><span class="seg-ko">${esc(ko)}</span><span class="sid">Strong ${esc(sid)}</span></div><button class="close" data-x aria-label="닫기">×</button>`;
   $('concIn').innerHTML = LOADING;
   if (depth() < 2) try { history.pushState({ layer: 2 }, ''); } catch (err) {}
   $('conc').showModal();
-  try { mine.list = await places(seg.sid); } catch (err) { if (cq === mine) $('concIn').innerHTML = FAILED; return; }
+  try { mine.list = await places(sid); } catch (err) { if (cq === mine) $('concIn').innerHTML = FAILED; return; }
   if (cq === mine) drawConc();
 }
 async function drawConc() {
-  const q = cq, bookOf = x => FLAT[Math.floor(x.p / 200)].b;
-  const count = (list, keys) => { const m = new Map(); list.forEach(x => keys(x).forEach(k => m.set(k, (m.get(k) || 0) + 1))); return [...m]; };
+  const q = cq;
   const inKo = q.list.filter(x => !q.ko || x.ko.includes(q.ko)), inBook = q.list.filter(x => q.book === '' || bookOf(x) === +q.book);
   const hits = inKo.filter(x => q.book === '' || bookOf(x) === +q.book);
-  const select = (id, label, all, total, opts, val) => `<select data-f="${id}" aria-label="${label}"><option value="">${all} (${total})</option>` +
-    opts.map(([v, name, k]) => `<option value="${esc(v)}"${String(v) === val ? ' selected' : ''}>${esc(name)} (${k})</option>`).join('') + '</select>';
   const senses = count(q.list, x => x.ko), here = new Map(count(inBook, x => x.ko)), page = hits.slice(0, q.shown);
   let text;
   try {
@@ -484,21 +501,19 @@ async function drawConc() {
   } catch (err) { if (cq === q) $('concIn').innerHTML = FAILED; return; }
   if (cq !== q) return;
   $('concIn').innerHTML = `<div class="conc-tools">` +
-    select('book', '책 고르기', '모든 책', inKo.length, count(inKo, x => [bookOf(x)]).map(([b, k]) => [b, BOOKS[b].name, k]), q.book) +
-    (senses.length > 1 ? select('ko', '뜻 고르기', '모든 뜻', inBook.length, senses.filter(([ko]) => here.has(ko) || ko === q.ko).map(([ko]) => [ko, ko, here.get(ko) || 0]), q.ko) : '') + '</div>' +
+    bookBox(inKo, q.book) +
+    (senses.length > 1 ? selectBox('ko', '뜻 고르기', '모든 뜻', inBook.length, senses.filter(([ko]) => here.has(ko) || ko === q.ko).map(([ko]) => [ko, ko, here.get(ko) || 0]), q.ko) : '') + '</div>' +
     page.map(x => {
       const at = Math.floor(x.p / 200), n = x.p % 200, b = BOOKS[FLAT[at].b];
-      return `<button class="hit" data-p="${x.p}"><b>${esc(FLAT[at].id)} ${n}절</b>` + (senses.length > 1 ? `<small>${esc(x.ko.join(' / '))}</small>` : '') +
-        (x.p === q.from ? '<small>지금 보는 절</small>' : '') + `<span>${esc(text[b.code][at - b.start][n - 1])}</span></button>`;
-    }).join('') +
-    (hits.length > q.shown ? `<button class="chip whole" data-more style="margin-top:12px">더 보기 (${(hits.length - q.shown).toLocaleString()}곳 남음)</button>` : '');
+      return hitRow(x, (senses.length > 1 ? `<small>${esc(x.ko.join(' / '))}</small>` : '') + (x.p === q.from ? '<small>지금 보는 절</small>' : ''), esc(text[b.code][at - b.start][n - 1]));
+    }).join('') + moreBtn(hits.length - q.shown);
 }
 function closeConc() { $('conc').close(); if (depth() === 2) history.back(); }
 // 보던 절을 기록에 남기고 고른 절로 간다. 뒤로 가기를 누르면 보던 절로 돌아온다
 function jumpTo(p) {
   const { from } = cq, d = depth();
   const go = () => {
-    try { history.replaceState(null, '', '#' + slug(Math.floor(from / 200), from % 200)); } catch (e) {}
+    if (from) try { history.replaceState(null, '', '#' + slug(Math.floor(from / 200), from % 200)); } catch (e) {}
     nav(Math.floor(p / 200), p % 200);
   };
   if (d) { jump = go; history.go(-d); } else go();
@@ -511,6 +526,97 @@ $('conc').addEventListener('click', e => {
   if ('x' in b.dataset) closeConc();
   else if ('more' in b.dataset) { cq.shown += 50; drawConc(); }
   else if (b.dataset.p) jumpTo(+b.dataset.p);
+});
+
+// ---------- 검색 ----------
+// 개역한글에서 흔히 쓰는 책 이름 줄임말. BOOKS와 같은 차례
+const SHORT = '창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
+const bare = t => t.toLowerCase().normalize('NFD').replace(/[^\p{L}]/gu, '').replace(/ς/g, 'σ');   // tools/build_conc.py의 bare와 같다
+const plain = t => t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const FIND_HELP = $('findIn').innerHTML;
+let fq = null, verses = null;
+
+async function allVerses() {
+  if (!verses) {
+    const books = await Promise.all(BOOKS.map(b => getJson('ko/' + b.code + '.json')));
+    verses = books.flatMap((chs, bi) => chs.flatMap((vs, c) => vs.map((t, i) => ({ p: (BOOKS[bi].start + c) * 200 + i + 1, t, s: plain(t) }))));
+  }
+  return verses;
+}
+// "요 3:16", "시편 23편", "창세기 1장 3절"
+async function findRef(q) {
+  const m = /^([가-힣]+)\s*(\d+)\s*[장편:.,]?\s*(\d+)?\s*절?$/.exec(q); if (!m) return null;
+  const bi = BOOKS.findIndex((b, i) => b.name === m[1] || SHORT[i] === m[1]), b = BOOKS[bi], ch = +m[2], v = +m[3] || 0;
+  if (!b) return null;
+  const text = await getJson('ko/' + b.code + '.json');
+  return { name: b.name, at: b.start + ch - 1, v, ok: ch >= 1 && ch <= b.n && v <= text[ch - 1].length };
+}
+async function findWords(q) {
+  const words = await getJson('conc/words.json'), num = /^([hg])?0*(\d+)([a-z]?)$/i.exec(q.replace(/\s/g, ''));
+  if (num) return words.filter(w => w[0].slice(1) === num[2] + num[3].toLowerCase() && (!num[1] || w[0][0] === num[1].toUpperCase()));
+  const out = new Set();
+  for (const t of q.split(/[\s\u05be]+/).map(bare).filter(Boolean)) {
+    const k = /[\u05d0-\u05ea]/.test(t) ? 'H' : 'G', lem = words.filter(w => w[0][0] === k).map(w => [w, bare(w[1])]);
+    const ids = new Set((await getJson('conc/forms-' + k + '.json'))[t] || []);
+    lem.forEach(([w, l]) => l === t && out.add(w));
+    lem.forEach(([w]) => ids.has(w[0]) && out.add(w));
+    if (t.length > 1) lem.forEach(([w, l]) => l.startsWith(t) && out.add(w));
+  }
+  return [...out];
+}
+async function runFind() {
+  const q = $('q').value.trim().replace(/\s+/g, ' ');
+  if (fq && fq.q === q) return;
+  const mine = fq = { q, book: '', phrase: '', shown: 50 };
+  if (!q) { $('findIn').innerHTML = FIND_HELP; return; }
+  $('findIn').innerHTML = LOADING;
+  try {
+    const ref = await findRef(q);
+    if (ref) mine.ref = ref;
+    else if (/^[hg]?\s*\d+[a-z]?$/i.test(q) || /[\u0590-\u05ff\u0370-\u03ff\u1f00-\u1fff]/.test(q)) mine.words = await findWords(q);
+    else {
+      const terms = plain(q).split(' ').filter(Boolean), all = terms.length ? await allVerses() : [];
+      mine.terms = terms;
+      mine.list = all.filter(x => terms.length && terms.every(t => x.s.includes(t)));
+      mine.exact = new Set(mine.list.filter(x => x.s.includes(terms.join(' '))));
+    }
+  } catch (e) { if (fq === mine) { $('findIn').innerHTML = FAILED; fq = null; } return; }
+  if (fq === mine) drawFind();
+}
+function drawFind() {
+  const q = fq, none = '<p class="lead">찾은 결과가 없습니다. 띄어쓰기를 바꾸거나 더 짧은 말로 찾아 보세요.</p>';
+  if (q.ref) {
+    const { name, at, v, ok } = q.ref;
+    $('findIn').innerHTML = ok ? `<button class="chip whole" data-at="${at}" data-v="${v}">${esc(FLAT[at].id)}${v ? ' ' + v + '절' : ''} 열기 ›</button>` : `<p class="lead">${esc(name)}에는 그 구절이 없습니다.</p>`;
+    return;
+  }
+  if (q.words) {
+    $('findIn').innerHTML = (q.words.length ? `<p class="lead">원어 낱말 ${q.words.length.toLocaleString()}개. 누르면 나온 절을 모두 보여 줍니다.</p>` : none) +
+      q.words.slice(0, q.shown).map(([sid, lemma, ko, n]) => `<button class="hit" data-sid="${esc(sid)}"><span class="seg-head" style="display:flex"><i class="seg-x ${sid[0] === 'H' ? 'he' : 'gr'}" style="font-style:normal" dir="auto">${esc(lemma)}</i><b style="font-size:15px;color:var(--ink)">${esc(ko)}</b><small>Strong ${esc(sid)} · ${n.toLocaleString()}곳</small></span></button>`).join('') +
+      moreBtn(q.words.length - q.shown).replace('곳 남음', '개 남음');
+    return;
+  }
+  const inPhrase = q.list.filter(x => !q.phrase || q.exact.has(x)), inBook = q.list.filter(x => q.book === '' || bookOf(x) === +q.book);
+  const hits = inPhrase.filter(x => q.book === '' || bookOf(x) === +q.book), exact = inBook.filter(x => q.exact.has(x)).length;
+  const re = q.terms.length && new RegExp('(' + [...q.terms].sort((a, b) => b.length - a.length).join('|') + ')');
+  $('findIn').innerHTML = !q.list.length ? none : `<div class="conc-tools">${bookBox(inPhrase, q.book)}` +
+    (q.exact.size && q.exact.size < q.list.length ? selectBox('phrase', '찾는 방법', '낱말이 모두 있는 절', inBook.length, [['1', '이어진 문구만', exact]], q.phrase) : '') + '</div>' +
+    hits.slice(0, q.shown).map(x => hitRow(x, '', x.t.split(re).map((t, i) => i % 2 ? `<mark>${esc(t)}</mark>` : esc(t)).join(''))).join('') + moreBtn(hits.length - q.shown);
+}
+$('findBtn').addEventListener('click', () => { openLayer('find'); $('q').select(); });
+let findT = 0;
+$('q').addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(runFind, 300); });
+$('findForm').addEventListener('submit', e => { e.preventDefault(); clearTimeout(findT); $('q').blur(); runFind().then(() => { if (fq && fq.ref && fq.ref.ok) nav(fq.ref.at, fq.ref.v); }); });
+$('find').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+$('find').addEventListener('change', e => { if (e.target.dataset.f) { fq[e.target.dataset.f] = e.target.value; fq.shown = 50; drawFind(); } });
+$('find').addEventListener('click', e => {
+  if (e.target === $('find')) return closeLayer();
+  const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if ('x' in d) closeLayer();
+  else if ('more' in d) { fq.shown += 50; drawFind(); }
+  else if (d.p) nav(Math.floor(d.p / 200), d.p % 200);
+  else if (d.at) nav(+d.at, +d.v);
+  else if (d.sid) { const w = fq.words.find(w => w[0] === d.sid); openConc(w[0], w[1], w[2], 0); }
 });
 
 function playWord(name) {
@@ -547,7 +653,7 @@ $('verses').addEventListener('click', e => {
   const b = e.target.closest('.w, .num'); if (!b) return;
   if (b.dataset.n) markVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && layer !== 'pick' && !$('conc').open) closeLayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && !document.querySelector('dialog[open]')) closeLayer(); });
 addEventListener('popstate', () => {
   if (jump && !inLayer()) { const go = jump; jump = null; go(); return; }
   if (depth() < 2 && $('conc').open) $('conc').close();
