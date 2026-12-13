@@ -204,7 +204,7 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
   <div class="row"><button class="chip" id="vsMark"></button><button class="chip" id="vsCopy"></button></div>
   <label>메모 (쓰는 대로 저장됩니다)<textarea id="vsMemo"></textarea></label>
   <p class="lead" id="vsMsg" role="status"></p></div></dialog>
-<dialog class="pick" id="mine" aria-label="내 기록"><div class="pick-top" id="mineTop"></div><div class="pick-in" id="mineIn"></div></dialog>
+<dialog class="pick" id="mine" aria-label="내 기록"><div class="pick-top" id="mineTop"></div><div class="pick-in" id="mineIn"></div><input type="file" id="mineFile" hidden></dialog>
 <dialog class="pick" id="conc" aria-label="같은 낱말이 나온 절"><div class="pick-top" id="concTop"></div><div class="pick-in" id="concIn"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
@@ -476,7 +476,7 @@ $('vs').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
 $('vs').addEventListener('click', e => { if (e.target === $('vs') || e.target.closest('[data-x]')) closeLayer(); });
 
 let mineTab = 'b';
-async function openMine() {
+async function openMine(msg = '') {
   const tab = mineTab, vs = Object.entries(kept('verses')), ws = Object.entries(kept('words')).sort((a, b) => b[1].t - a[1].t);
   const marks = vs.filter(([, x]) => x.b).sort((a, b) => b[1].b - a[1].b), memos = vs.filter(([, x]) => x.m).sort((a, b) => b[1].mt - a[1].mt);
   $('mineTop').innerHTML = [['b', '책갈피', marks], ['m', '메모', memos], ['w', '단어장', ws]].map(([k, t, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${k === tab}">${t} ${l.length}</button>`).join('') +
@@ -494,13 +494,62 @@ async function openMine() {
   } catch (e) { html = FAILED; }
   if (tab !== mineTab || layer !== 'mine') return;
   const empty = { b: '절 번호를 누르고 「책갈피 꽂기」를 누르면 여기에 모입니다.', m: '절 번호를 누르고 메모를 쓰면 여기에 모입니다.', w: '원어 단어를 누르고 「단어장에 담기」를 누르면 여기에 모입니다.' };
-  $('mineIn').innerHTML = (html || `<p class="lead">${empty[tab]}</p>`) + '<p class="lead" style="margin-top:16px">기록은 지금 쓰는 기기의 이 브라우저에만 저장됩니다. 브라우저의 사이트 자료를 지우면 함께 사라집니다.</p>';
+  $('mineIn').innerHTML = (html || `<p class="lead">${empty[tab]}</p>`) + `<h2>백업</h2><div class="row"><button class="chip" data-save${vs.length + ws.length ? '' : ' disabled'}>파일로 저장</button><button class="chip" data-open>파일에서 불러오기</button></div>` +
+    `<p class="lead" id="mineMsg" role="status" style="margin:10px 0 0;color:var(--ink)">${esc(msg)}</p>` +
+    '<p class="lead" style="margin-top:10px">기록은 지금 쓰는 기기의 이 브라우저에만 있고, 사이트 자료를 지우면 함께 사라집니다. 파일로 저장해 두면 되살리거나 다른 기기로 옮길 수 있습니다. 불러올 때 지금 기록은 지워지지 않고 합쳐지며, 같은 절의 메모는 나중에 쓴 것이 남습니다.</p>';
 }
-$('mine').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+// 파일: { app, saved, verses, words }. 세 저장소의 모양 그대로다
+async function saveMine() {
+  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const name = `원어성경-기록-${day}.json`, data = JSON.stringify({ app: 'original-bible', saved: d.toISOString(), verses: kept('verses'), words: kept('words') }, null, 1);
+  const say = t => { if ($('mineMsg')) $('mineMsg').textContent = t; };
+  if (window.claude && claude.use) {   // 게시 링크에서는 내려받기가 막혀 있어 전용 기능을 쓴다
+    const dl = await claude.use('downloads');
+    if (!dl) return say('이 화면에서는 파일로 저장할 수 없습니다.');
+    return dl.save({ filename: name, data }).then(() => say('저장했습니다.'), e => say(e && e.code === 'declined' ? '' : '파일로 저장하지 못했습니다.'));
+  }
+  const file = new File([data], name, { type: 'application/json' });
+  // 아이폰의 홈 화면 앱은 내려받기가 불편해 공유 창으로 저장한다
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  say(`「${name}」 파일로 내려받았습니다.`);
+}
+function mergeMine(text) {
+  let d; try { d = JSON.parse(text); } catch (e) {}
+  if (!d || d.app !== 'original-bible') return '원어 대조 성경의 기록 파일이 아닙니다.';
+  const real = key => { const m = /^(\w+)-(\d+)-(\d+)$/.exec(key), b = m && BOOKS.find(b => b.code === m[1]); return b && +m[2] >= 1 && +m[2] <= b.n && +m[3] >= 1 && +m[3] < 200; };
+  const vs = kept('verses'), ws = kept('words'), n = { b: 0, m: 0, w: 0 };
+  for (const [key, x] of Object.entries(d.verses || {})) {
+    if (!real(key) || !x) continue;
+    const y = vs[key] || {};
+    if (+x.b && !y.b) { y.b = +x.b; n.b++; }
+    if (typeof x.m === 'string' && x.m && x.m !== y.m && (!y.m || +x.mt > y.mt)) { y.m = x.m; y.mt = +x.mt || 1; n.m++; }
+    if (y.b || y.m) vs[key] = y;
+  }
+  for (const [sid, x] of Object.entries(d.words || {})) {
+    if (!/^[HG]\d+[a-z]?$/.test(sid) || !x || !real(x.at) || ws[sid]) continue;
+    ws[sid] = { l: String(x.l), ko: String(x.ko), at: x.at, t: +x.t || 1 }; n.w++;
+  }
+  if (!save('verses', vs) || !save('words', ws)) return UNSAVED;
+  return n.b + n.m + n.w ? `불러왔습니다. 책갈피 ${n.b}개, 메모 ${n.m}개, 단어 ${n.w}개가 새로 들어왔습니다.` : '파일의 기록이 이미 모두 있습니다.';
+}
+$('mineFile').addEventListener('change', async () => {
+  const f = $('mineFile').files[0]; if (!f) return;
+  let msg; try { msg = mergeMine(await f.text()); } catch (e) { msg = '파일을 읽지 못했습니다.'; }
+  $('mineFile').value = '';
+  renderVerses(); openMine(msg);
+});
+$('mine').addEventListener('cancel', e => { if (e.target !== $('mine')) return; e.preventDefault(); closeLayer(); });   // 파일 고르기를 취소해도 cancel이 올라온다
 $('mine').addEventListener('click', e => {
   if (e.target === $('mine')) return closeLayer();
   const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
   if ('x' in d) closeLayer();
+  else if ('save' in d) saveMine();
+  else if ('open' in d) $('mineFile').click();
   else if (d.tab) { mineTab = d.tab; $('mine').scrollTop = 0; openMine(); }
   else if (d.del) { if (mineTab === 'w') keepWord(d.del); else { keepVerse(d.del, { b: 0 }); renderVerses(); } openMine(); }
   else if (d.p) nav(Math.floor(d.p / 200), d.p % 200);
