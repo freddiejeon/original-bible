@@ -647,6 +647,8 @@ def parse_greek(src, ch):
         verses[20], verses[21] = verses[20][:-8], verses[20][-8:] + verses[21]
     if src == 'Heb.txt' and ch == 12:   # SBLGNT 히 12:22 끝 단어(πανηγύρει)가 번역본의 23절 첫머리
         verses[22], verses[23] = verses[22][:-1], verses[22][-1:] + verses[23]
+    if src == '1Pe.txt' and ch == 3:   # SBLGNT 벧전 3:16 앞 다섯 단어(ἀλλὰ μετὰ πραΰτητος καὶ φόβου,)가 번역본의 15절 끝
+        verses[15], verses[16] = verses[15] + verses[16][:5], verses[16][5:]
     return verses
 
 
@@ -774,6 +776,7 @@ PARTS = [
     {'file': 'phm-01', 'title': '빌레몬서 1장', 'name': '빌레몬서', 'book': 57, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': 'Phm.txt'},
     {'file': 'heb-01-13', 'title': '히브리서 1~13장', 'name': '히브리서', 'book': 58, 'lang': 'gr', 'chs': range(1, 14), 'parse': parse_greek, 'src': 'Heb.txt'},
     {'file': 'jas-01-05', 'title': '야고보서 1~5장', 'name': '야고보서', 'book': 59, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': 'Jas.txt'},
+    {'file': '1pe-01-05', 'title': '베드로전서 1~5장', 'name': '베드로전서', 'book': 60, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Pe.txt'},
 ]
 
 manifest = []
