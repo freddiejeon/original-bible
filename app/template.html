@@ -25,7 +25,7 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--ui); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
 button { font: inherit; color: inherit; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
@@ -65,6 +65,15 @@ html:has(.pick[open]) { overflow: hidden; }
 .grid.books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .grid .chip { color: var(--ink); padding-inline: 4px; }
 .whole { width: 100%; margin-bottom: 10px; color: var(--ink); }
+.conc-btn { align-self: flex-start; color: var(--accent); border-color: var(--accent); }
+.pick-top .seg-head { min-width: 0; align-items: center; }
+.conc-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.conc-tools select { font: inherit; font-size: 16px; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; min-height: 44px; max-width: 100%; }
+.hit { display: block; width: 100%; text-align: start; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 12px 4px; cursor: pointer; }
+.hit:hover { background: var(--tint); }
+.hit b { font: 600 13.5px/1.5 var(--ui); color: var(--accent); }
+.hit small { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+.hit span { display: block; font: calc(16px * var(--scale))/1.65 var(--ko); word-break: keep-all; }
 @media (max-width: 639px) { .pick { height: 100dvh; border: 0; } }
 
 main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
@@ -160,6 +169,7 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
   </details>
 </main>
 <dialog class="pick" id="pick" aria-label="책, 장, 절 고르기"><div class="pick-top" id="pickTop"></div><div class="pick-in" id="pickIn"></div></dialog>
+<dialog class="pick" id="conc" aria-label="같은 낱말이 나온 절"><div class="pick-top" id="concTop"></div><div class="pick-in" id="concIn"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
 
@@ -282,7 +292,7 @@ function nav(at, v) {
 }
 
 // ---------- 창(단어 분석·고르기·보기 설정): 한 번에 하나만 열리고, 뒤로 가기로 닫힌다 ----------
-const inLayer = () => !!(history.state && history.state.layer);
+const depth = () => (history.state && history.state.layer) || 0, inLayer = () => depth() > 0;
 let layer = null;
 function openLayer(id) {
   if (layer !== id) hideLayer();
@@ -292,6 +302,7 @@ function openLayer(id) {
   $('setBtn').setAttribute('aria-expanded', id === 'set');
 }
 function hideLayer() {
+  if ($('conc').open) $('conc').close();
   if (!layer) return;
   const id = layer; layer = null;
   if (id === 'pick') $('pick').close(); else $(id).hidden = true;
@@ -412,7 +423,8 @@ function openWord(vi, wi, btn) {
       (head && head !== s.x ? `<span class="seg-x ${lang}" dir="auto" style="font-size:17px">${esc(head)}</span>` : '') +
       (s.sid ? `<span class="sid">Strong ${esc(s.sid)}</span>` : '') + `</div>` +
       `<div class="parse"><span class="tag pos">${esc(s.pos)}</span>${s.parse.map(p => `<span class="tag">${esc(p)}</span>`).join('')}</div>` +
-      (e && e.def ? `<p class="def" lang="en">${esc(e.def.trim())}</p>` : '') + `</section>`;
+      (e && e.def ? `<p class="def" lang="en">${esc(e.def.trim())}</p>` : '') +
+      (s.sid ? `<button class="chip conc-btn" data-sid="${esc(s.sid)}">같은 낱말이 나온 절 보기</button>` : '') + `</section>`;
   }).join('');
   const help = [...terms].map(t => `<p class="help"><b>${esc(t)}</b>: ${esc(HELP[lang][t])}</p>`).join('');
   $('sheetIn').innerHTML = `<div class="sh-top"><div><div class="sh-word ${lang}">${esc(show(w.t, lang))}</div>` +
@@ -423,6 +435,11 @@ function openWord(vi, wi, btn) {
   openLayer('sheet');
   $('close').onclick = closeLayer;
   if ($('play')) $('play').onclick = () => playWord(w.a);
+  $('sheetIn').querySelectorAll('.conc-btn').forEach(b => {
+    const seg = w.segs.find(s => s.sid === b.dataset.sid);
+    b.onclick = () => openConc(seg, lang, c.verses[vi].n);
+    places(seg.sid).then(list => { b.textContent = list.length > 1 ? `같은 낱말이 나온 절 ${list.length.toLocaleString()}곳 ›` : '성경에서 이 절에만 나오는 낱말입니다'; b.disabled = list.length < 2; }, () => {});
+  });
   $('sheet').scrollTop = 0;
   $('close').focus({ preventScroll: true });
   // 누른 단어가 분석 창에 가리지 않게 한다
@@ -430,6 +447,72 @@ function openWord(vi, wi, btn) {
   const over = btn.getBoundingClientRect().bottom + 12 - $('sheet').getBoundingClientRect().top;
   if (over > 0) scrollBy(0, over);
 }
+
+// ---------- 같은 낱말이 나온 절 ----------
+const files = {};
+function getJson(path) {
+  return files[path] = files[path] || fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete files[path]; throw e; });
+}
+// 스트롱 번호가 나온 절 목록 [{ p: 장 순서 * 200 + 절, ko: [뜻, ...] }]. 파일 형식은 tools/build_conc.py에 있다
+async function places(sid) {
+  const d = await getJson('conc/' + sid[0] + Math.floor(parseInt(sid.slice(1)) / 500) + '.json'), m = new Map();
+  for (const [ko, gaps] of d[sid]) { let p = 0; for (const g of gaps) { p += g; if (m.has(p)) m.get(p).push(ko); else m.set(p, [ko]); } }
+  return [...m].map(([p, ko]) => ({ p, ko })).sort((a, b) => a.p - b.p);
+}
+let cq = null, jump = null;
+async function openConc(seg, lang, n) {
+  const e = DATA.lex[seg.sid], mine = cq = { from: now() * 200 + n, book: '', ko: '', shown: 50 };
+  $('concTop').innerHTML = `<div class="seg-head"><span class="seg-x ${lang}" dir="auto">${esc(e ? e.lemma : seg.x)}</span><span class="seg-ko">${esc(seg.ko)}</span><span class="sid">Strong ${esc(seg.sid)}</span></div><button class="close" data-x aria-label="닫기">×</button>`;
+  $('concIn').innerHTML = LOADING;
+  if (depth() < 2) try { history.pushState({ layer: 2 }, ''); } catch (err) {}
+  $('conc').showModal();
+  try { mine.list = await places(seg.sid); } catch (err) { if (cq === mine) $('concIn').innerHTML = FAILED; return; }
+  if (cq === mine) drawConc();
+}
+async function drawConc() {
+  const q = cq, bookOf = x => FLAT[Math.floor(x.p / 200)].b;
+  const count = (list, keys) => { const m = new Map(); list.forEach(x => keys(x).forEach(k => m.set(k, (m.get(k) || 0) + 1))); return [...m]; };
+  const inKo = q.list.filter(x => !q.ko || x.ko.includes(q.ko)), inBook = q.list.filter(x => q.book === '' || bookOf(x) === +q.book);
+  const hits = inKo.filter(x => q.book === '' || bookOf(x) === +q.book);
+  const select = (id, label, all, total, opts, val) => `<select data-f="${id}" aria-label="${label}"><option value="">${all} (${total})</option>` +
+    opts.map(([v, name, k]) => `<option value="${esc(v)}"${String(v) === val ? ' selected' : ''}>${esc(name)} (${k})</option>`).join('') + '</select>';
+  const senses = count(q.list, x => x.ko), here = new Map(count(inBook, x => x.ko)), page = hits.slice(0, q.shown);
+  let text;
+  try {
+    const codes = [...new Set(page.map(x => BOOKS[bookOf(x)].code))];
+    text = Object.fromEntries(await Promise.all(codes.map(async c => [c, await getJson('ko/' + c + '.json')])));
+  } catch (err) { if (cq === q) $('concIn').innerHTML = FAILED; return; }
+  if (cq !== q) return;
+  $('concIn').innerHTML = `<div class="conc-tools">` +
+    select('book', '책 고르기', '모든 책', inKo.length, count(inKo, x => [bookOf(x)]).map(([b, k]) => [b, BOOKS[b].name, k]), q.book) +
+    (senses.length > 1 ? select('ko', '뜻 고르기', '모든 뜻', inBook.length, senses.filter(([ko]) => here.has(ko) || ko === q.ko).map(([ko]) => [ko, ko, here.get(ko) || 0]), q.ko) : '') + '</div>' +
+    page.map(x => {
+      const at = Math.floor(x.p / 200), n = x.p % 200, b = BOOKS[FLAT[at].b];
+      return `<button class="hit" data-p="${x.p}"><b>${esc(FLAT[at].id)} ${n}절</b>` + (senses.length > 1 ? `<small>${esc(x.ko.join(' / '))}</small>` : '') +
+        (x.p === q.from ? '<small>지금 보는 절</small>' : '') + `<span>${esc(text[b.code][at - b.start][n - 1])}</span></button>`;
+    }).join('') +
+    (hits.length > q.shown ? `<button class="chip whole" data-more style="margin-top:12px">더 보기 (${(hits.length - q.shown).toLocaleString()}곳 남음)</button>` : '');
+}
+function closeConc() { $('conc').close(); if (depth() === 2) history.back(); }
+// 보던 절을 기록에 남기고 고른 절로 간다. 뒤로 가기를 누르면 보던 절로 돌아온다
+function jumpTo(p) {
+  const { from } = cq, d = depth();
+  const go = () => {
+    try { history.replaceState(null, '', '#' + slug(Math.floor(from / 200), from % 200)); } catch (e) {}
+    nav(Math.floor(p / 200), p % 200);
+  };
+  if (d) { jump = go; history.go(-d); } else go();
+}
+$('conc').addEventListener('cancel', e => { e.preventDefault(); closeConc(); });
+$('conc').addEventListener('change', e => { cq[e.target.dataset.f] = e.target.value; cq.shown = 50; drawConc(); });
+$('conc').addEventListener('click', e => {
+  if (e.target === $('conc')) return closeConc();
+  const b = e.target.closest('button'); if (!b) return;
+  if ('x' in b.dataset) closeConc();
+  else if ('more' in b.dataset) { cq.shown += 50; drawConc(); }
+  else if (b.dataset.p) jumpTo(+b.dataset.p);
+});
+
 function playWord(name) {
   if (player) player.pause();
   player = new Audio(AUDIO + name + '.mp3');
@@ -464,8 +547,12 @@ $('verses').addEventListener('click', e => {
   const b = e.target.closest('.w, .num'); if (!b) return;
   if (b.dataset.n) markVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && layer !== 'pick') closeLayer(); });
-addEventListener('popstate', () => { if (!inLayer()) hideLayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && layer !== 'pick' && !$('conc').open) closeLayer(); });
+addEventListener('popstate', () => {
+  if (jump && !inLayer()) { const go = jump; jump = null; go(); return; }
+  if (depth() < 2 && $('conc').open) $('conc').close();
+  if (!inLayer()) hideLayer();
+});
 addEventListener('hashchange', route);
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 renderBar();

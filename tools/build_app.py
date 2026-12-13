@@ -4,14 +4,18 @@ import json
 import shutil
 from pathlib import Path
 
+from build_conc import build as build_conc
+
 ROOT = Path(__file__).parent.parent
+build_conc()
 page = (ROOT / 'app' / 'template.html').read_text(encoding='utf-8').replace(
     '__MANIFEST__', (ROOT / 'build' / 'manifest.json').read_text(encoding='utf-8'))
 # 음성 파일은 설치형 사이트에만 있다. 게시본과 미리보기에는 듣기 버튼이 나오지 않는다.
 site_page, page = page.replace('__AUDIO__', 'audio/'), page.replace('__AUDIO__', '')
 (ROOT / 'dist').mkdir(exist_ok=True)
 (ROOT / 'dist' / 'original-bible.html').write_text(page, encoding='utf-8')
-shutil.copytree(ROOT / 'build' / 'parts', ROOT / 'dist' / 'parts', dirs_exist_ok=True)
+for d in ('parts', 'conc', 'ko'):
+    shutil.copytree(ROOT / 'build' / d, ROOT / 'dist' / d, dirs_exist_ok=True)
 # 게시할 때는 문서 뼈대가 자동으로 붙는다. 로컬 미리보기에만 직접 붙인다.
 HEAD = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
@@ -21,7 +25,8 @@ HEAD = ('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
 # ---------- 설치형 사이트 (GitHub Pages가 docs/를 그대로 올린다) ----------
 SITE = ROOT / 'docs'
 SITE.mkdir(exist_ok=True)
-shutil.copytree(ROOT / 'build' / 'parts', SITE / 'parts', dirs_exist_ok=True)
+for d in ('parts', 'conc', 'ko'):
+    shutil.copytree(ROOT / 'build' / d, SITE / d, dirs_exist_ok=True)
 shutil.copytree(ROOT / 'app' / 'icons', SITE / 'icons', dirs_exist_ok=True)
 (SITE / '.nojekyll').write_text('', encoding='utf-8')
 (SITE / 'manifest.webmanifest').write_text(json.dumps({
