@@ -1,4 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14557b"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><title>원어 대조 성경</title>
+<meta name="claude:search" content="개역한글과 KJV를 히브리어·헬라어 원문과 절별로 나란히 읽는 대조 성경. 책, 장, 절을 골라 이동하고, 원어 단어를 누르면 뜻과 문법, 발음이 나온다. 인터리니어 성경, interlinear Bible, 원어 성경 공부 도구.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=GFS+Didot&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500&display=swap">
@@ -23,26 +24,59 @@
 * { box-sizing: border-box; }
 body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--ui); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
-button, select { font: inherit; color: inherit; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
 .bar-in { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .bar h1 { margin: 0; font: 700 17px/1.2 var(--ko); }
-select { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-height: 36px; }
-.toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.chip { border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 5px 9px; min-height: 36px; font-size: 13px; cursor: pointer; color: var(--muted); }
-.nav { display: flex; gap: 6px; align-items: center; }
+.nav { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 5px 12px; min-width: 44px; min-height: 44px; font-size: 14px; cursor: pointer; color: var(--muted); }
 .chip:disabled { opacity: .4; cursor: default; }
 .chip[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--ink); font-weight: 500; }
+#where { color: var(--ink); background: var(--paper); font-size: 16px; font-weight: 500; white-space: nowrap; display: flex; gap: .3em; min-width: 0; align-items: center; }
+#where span { overflow: hidden; text-overflow: ellipsis; }
+#setBtn { margin-left: auto; flex: none; }
+@media (max-width: 599px) {
+  .bar { padding-block: 6px; }
+  .bar-in { flex-wrap: nowrap; gap: 8px; }
+  #where { padding-inline: 10px; } #setBtn span { display: none; }
+  .bar .set { width: 100%; border-inline: 0; }
+  .bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.set { position: absolute; top: 100%; right: max(0px, calc((100% - 1212px) / 2)); width: min(340px, 100%); background: var(--surface); border: 1px solid var(--line); border-top: 0; padding: 14px 16px 16px; }
+.set p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row + p { margin-top: 14px; }
+#size { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 책·장·절 고르기 */
+.pick { width: min(620px, 100%); max-width: 100%; height: min(760px, 100dvh); max-height: 100dvh; margin: auto; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.pick::backdrop { background: rgb(0 0 0 / .45); }
+html:has(.pick[open]) { overflow: hidden; }
+.pick-top { position: sticky; top: 0; display: flex; gap: 6px; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.pick-top .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-in { padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.pick-in h2 { margin: 16px 0 8px; font: 600 14px/1.4 var(--ui); color: var(--muted); }
+.pick-in h2:first-child { margin-top: 0; }
+.grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+.grid.books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.grid .chip { color: var(--ink); padding-inline: 4px; }
+.whole { width: 100%; margin-bottom: 10px; color: var(--ink); }
+@media (max-width: 639px) { .pick { height: 100dvh; border: 0; } }
 
 main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 70ch; }
 .lead b { color: var(--verb); font-weight: 600; }
 .verse { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; }
+.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; border: 0; background: transparent; border-radius: 4px; padding: 0; min-height: 44px; align-self: start; text-align: start; cursor: pointer; display: flex; align-items: flex-start; }
+.verse.here .num span { background: var(--accent); color: var(--surface); border-radius: 4px; padding: 0 6px; margin-left: -6px; }
+.ends { display: flex; gap: 10px; margin-top: 20px; }
+.ends .chip { flex: 1; min-height: 52px; font-size: 15px; color: var(--ink); background: var(--surface); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 10px 16px; font-size: 14px; width: max-content; max-width: calc(100% - 32px); }
 .body { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .trans { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ko { font: calc(17px * var(--scale))/1.7 var(--ko); margin: 0; word-break: keep-all; }
@@ -57,8 +91,8 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
 .he .o { font: calc(25px * var(--scale))/1.5 var(--he); }
 .gr .o { font: calc(23px * var(--scale))/1.35 var(--gr); }
 .w.verb .o { color: var(--verb); }
-.w .p { font-size: 12px; color: var(--accent); direction: ltr; }
-.w .g { font-size: 11.5px; color: var(--muted); max-width: 9em; line-height: 1.3; word-break: keep-all; direction: ltr; }
+.w .p { font-size: calc(12px * var(--scale)); color: var(--accent); direction: ltr; }
+.w .g { font-size: calc(11.5px * var(--scale)); color: var(--muted); max-width: 9em; line-height: 1.3; word-break: keep-all; direction: ltr; }
 
 @media (min-width: 860px) {
   .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px; align-items: start; }
@@ -98,15 +132,21 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
   <h1>원어 대조 성경</h1>
   <div class="nav">
     <button class="chip" id="prev" aria-label="이전 장">‹</button>
-    <select id="book" aria-label="책 선택"></select>
-    <select id="chapter" aria-label="장 선택"></select>
+    <button class="chip" id="where" aria-haspopup="dialog" aria-label="책, 장, 절 고르기"></button>
     <button class="chip" id="next" aria-label="다음 장">›</button>
   </div>
-  <div class="toggles" id="toggles"></div>
+  <button class="chip" id="setBtn" aria-expanded="false" aria-controls="set" aria-label="보기 설정">보기<span> 설정</span></button>
+</div>
+<div class="set" id="set" hidden>
+  <p>표시할 내용</p>
+  <div class="row" id="toggles"></div>
+  <p>글자 크기</p>
+  <div class="row" id="sizes"><button class="chip" data-size="-1" aria-label="글자 작게">가−</button><span id="size"></span><button class="chip" data-size="1" aria-label="글자 크게">가+</button></div>
 </div></header>
 <main>
-  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
+  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 절 번호를 누르면 그 절의 주소가 복사됩니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
   <div id="verses"></div>
+  <nav class="ends" id="ends" aria-label="장 이동"></nav>
   <details>
     <summary>본문 출처와 한계</summary>
     <ul>
@@ -119,6 +159,8 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
     </ul>
   </details>
 </main>
+<dialog class="pick" id="pick" aria-label="책, 장, 절 고르기"><div class="pick-top" id="pickTop"></div><div class="pick-in" id="pickIn"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
 
 <script type="application/json" id="manifest">[{"file": "gen-01-11", "title": "창세기 1~11장", "chapters": ["창세기 1장", "창세기 2장", "창세기 3장", "창세기 4장", "창세기 5장", "창세기 6장", "창세기 7장", "창세기 8장", "창세기 9장", "창세기 10장", "창세기 11장"]}, {"file": "gen-12-25", "title": "창세기 12~25장", "chapters": ["창세기 12장", "창세기 13장", "창세기 14장", "창세기 15장", "창세기 16장", "창세기 17장", "창세기 18장", "창세기 19장", "창세기 20장", "창세기 21장", "창세기 22장", "창세기 23장", "창세기 24장", "창세기 25장"]}, {"file": "gen-26-50", "title": "창세기 26~50장", "chapters": ["창세기 26장", "창세기 27장", "창세기 28장", "창세기 29장", "창세기 30장", "창세기 31장", "창세기 32장", "창세기 33장", "창세기 34장", "창세기 35장", "창세기 36장", "창세기 37장", "창세기 38장", "창세기 39장", "창세기 40장", "창세기 41장", "창세기 42장", "창세기 43장", "창세기 44장", "창세기 45장", "창세기 46장", "창세기 47장", "창세기 48장", "창세기 49장", "창세기 50장"]}, {"file": "exo-01-18", "title": "출애굽기 1~18장", "chapters": ["출애굽기 1장", "출애굽기 2장", "출애굽기 3장", "출애굽기 4장", "출애굽기 5장", "출애굽기 6장", "출애굽기 7장", "출애굽기 8장", "출애굽기 9장", "출애굽기 10장", "출애굽기 11장", "출애굽기 12장", "출애굽기 13장", "출애굽기 14장", "출애굽기 15장", "출애굽기 16장", "출애굽기 17장", "출애굽기 18장"]}, {"file": "exo-19-40", "title": "출애굽기 19~40장", "chapters": ["출애굽기 19장", "출애굽기 20장", "출애굽기 21장", "출애굽기 22장", "출애굽기 23장", "출애굽기 24장", "출애굽기 25장", "출애굽기 26장", "출애굽기 27장", "출애굽기 28장", "출애굽기 29장", "출애굽기 30장", "출애굽기 31장", "출애굽기 32장", "출애굽기 33장", "출애굽기 34장", "출애굽기 35장", "출애굽기 36장", "출애굽기 37장", "출애굽기 38장", "출애굽기 39장", "출애굽기 40장"]}, {"file": "lev-01-27", "title": "레위기 1~27장", "chapters": ["레위기 1장", "레위기 2장", "레위기 3장", "레위기 4장", "레위기 5장", "레위기 6장", "레위기 7장", "레위기 8장", "레위기 9장", "레위기 10장", "레위기 11장", "레위기 12장", "레위기 13장", "레위기 14장", "레위기 15장", "레위기 16장", "레위기 17장", "레위기 18장", "레위기 19장", "레위기 20장", "레위기 21장", "레위기 22장", "레위기 23장", "레위기 24장", "레위기 25장", "레위기 26장", "레위기 27장"]}, {"file": "num-01-19", "title": "민수기 1~19장", "chapters": ["민수기 1장", "민수기 2장", "민수기 3장", "민수기 4장", "민수기 5장", "민수기 6장", "민수기 7장", "민수기 8장", "민수기 9장", "민수기 10장", "민수기 11장", "민수기 12장", "민수기 13장", "민수기 14장", "민수기 15장", "민수기 16장", "민수기 17장", "민수기 18장", "민수기 19장"]}, {"file": "num-20-36", "title": "민수기 20~36장", "chapters": ["민수기 20장", "민수기 21장", "민수기 22장", "민수기 23장", "민수기 24장", "민수기 25장", "민수기 26장", "민수기 27장", "민수기 28장", "민수기 29장", "민수기 30장", "민수기 31장", "민수기 32장", "민수기 33장", "민수기 34장", "민수기 35장", "민수기 36장"]}, {"file": "deu-01-11", "title": "신명기 1~11장", "chapters": ["신명기 1장", "신명기 2장", "신명기 3장", "신명기 4장", "신명기 5장", "신명기 6장", "신명기 7장", "신명기 8장", "신명기 9장", "신명기 10장", "신명기 11장"]}, {"file": "deu-12-34", "title": "신명기 12~34장", "chapters": ["신명기 12장", "신명기 13장", "신명기 14장", "신명기 15장", "신명기 16장", "신명기 17장", "신명기 18장", "신명기 19장", "신명기 20장", "신명기 21장", "신명기 22장", "신명기 23장", "신명기 24장", "신명기 25장", "신명기 26장", "신명기 27장", "신명기 28장", "신명기 29장", "신명기 30장", "신명기 31장", "신명기 32장", "신명기 33장", "신명기 34장"]}, {"file": "jos-01-24", "title": "여호수아 1~24장", "chapters": ["여호수아 1장", "여호수아 2장", "여호수아 3장", "여호수아 4장", "여호수아 5장", "여호수아 6장", "여호수아 7장", "여호수아 8장", "여호수아 9장", "여호수아 10장", "여호수아 11장", "여호수아 12장", "여호수아 13장", "여호수아 14장", "여호수아 15장", "여호수아 16장", "여호수아 17장", "여호수아 18장", "여호수아 19장", "여호수아 20장", "여호수아 21장", "여호수아 22장", "여호수아 23장", "여호수아 24장"]}, {"file": "jdg-01-21", "title": "사사기 1~21장", "chapters": ["사사기 1장", "사사기 2장", "사사기 3장", "사사기 4장", "사사기 5장", "사사기 6장", "사사기 7장", "사사기 8장", "사사기 9장", "사사기 10장", "사사기 11장", "사사기 12장", "사사기 13장", "사사기 14장", "사사기 15장", "사사기 16장", "사사기 17장", "사사기 18장", "사사기 19장", "사사기 20장", "사사기 21장"]}, {"file": "rut-01-04", "title": "룻기 1~4장", "chapters": ["룻기 1장", "룻기 2장", "룻기 3장", "룻기 4장"]}, {"file": "1sa-01-15", "title": "사무엘상 1~15장", "chapters": ["사무엘상 1장", "사무엘상 2장", "사무엘상 3장", "사무엘상 4장", "사무엘상 5장", "사무엘상 6장", "사무엘상 7장", "사무엘상 8장", "사무엘상 9장", "사무엘상 10장", "사무엘상 11장", "사무엘상 12장", "사무엘상 13장", "사무엘상 14장", "사무엘상 15장"]}, {"file": "1sa-16-31", "title": "사무엘상 16~31장", "chapters": ["사무엘상 16장", "사무엘상 17장", "사무엘상 18장", "사무엘상 19장", "사무엘상 20장", "사무엘상 21장", "사무엘상 22장", "사무엘상 23장", "사무엘상 24장", "사무엘상 25장", "사무엘상 26장", "사무엘상 27장", "사무엘상 28장", "사무엘상 29장", "사무엘상 30장", "사무엘상 31장"]}, {"file": "2sa-01-12", "title": "사무엘하 1~12장", "chapters": ["사무엘하 1장", "사무엘하 2장", "사무엘하 3장", "사무엘하 4장", "사무엘하 5장", "사무엘하 6장", "사무엘하 7장", "사무엘하 8장", "사무엘하 9장", "사무엘하 10장", "사무엘하 11장", "사무엘하 12장"]}, {"file": "2sa-13-24", "title": "사무엘하 13~24장", "chapters": ["사무엘하 13장", "사무엘하 14장", "사무엘하 15장", "사무엘하 16장", "사무엘하 17장", "사무엘하 18장", "사무엘하 19장", "사무엘하 20장", "사무엘하 21장", "사무엘하 22장", "사무엘하 23장", "사무엘하 24장"]}, {"file": "1ki-01-11", "title": "열왕기상 1~11장", "chapters": ["열왕기상 1장", "열왕기상 2장", "열왕기상 3장", "열왕기상 4장", "열왕기상 5장", "열왕기상 6장", "열왕기상 7장", "열왕기상 8장", "열왕기상 9장", "열왕기상 10장", "열왕기상 11장"]}, {"file": "1ki-12-22", "title": "열왕기상 12~22장", "chapters": ["열왕기상 12장", "열왕기상 13장", "열왕기상 14장", "열왕기상 15장", "열왕기상 16장", "열왕기상 17장", "열왕기상 18장", "열왕기상 19장", "열왕기상 20장", "열왕기상 21장", "열왕기상 22장"]}, {"file": "2ki-01-13", "title": "열왕기하 1~13장", "chapters": ["열왕기하 1장", "열왕기하 2장", "열왕기하 3장", "열왕기하 4장", "열왕기하 5장", "열왕기하 6장", "열왕기하 7장", "열왕기하 8장", "열왕기하 9장", "열왕기하 10장", "열왕기하 11장", "열왕기하 12장", "열왕기하 13장"]}, {"file": "2ki-14-25", "title": "열왕기하 14~25장", "chapters": ["열왕기하 14장", "열왕기하 15장", "열왕기하 16장", "열왕기하 17장", "열왕기하 18장", "열왕기하 19장", "열왕기하 20장", "열왕기하 21장", "열왕기하 22장", "열왕기하 23장", "열왕기하 24장", "열왕기하 25장"]}, {"file": "1ch-01-09", "title": "역대상 1~9장", "chapters": ["역대상 1장", "역대상 2장", "역대상 3장", "역대상 4장", "역대상 5장", "역대상 6장", "역대상 7장", "역대상 8장", "역대상 9장"]}, {"file": "1ch-10-29", "title": "역대상 10~29장", "chapters": ["역대상 10장", "역대상 11장", "역대상 12장", "역대상 13장", "역대상 14장", "역대상 15장", "역대상 16장", "역대상 17장", "역대상 18장", "역대상 19장", "역대상 20장", "역대상 21장", "역대상 22장", "역대상 23장", "역대상 24장", "역대상 25장", "역대상 26장", "역대상 27장", "역대상 28장", "역대상 29장"]}, {"file": "2ch-01-09", "title": "역대하 1~9장", "chapters": ["역대하 1장", "역대하 2장", "역대하 3장", "역대하 4장", "역대하 5장", "역대하 6장", "역대하 7장", "역대하 8장", "역대하 9장"]}, {"file": "2ch-10-36", "title": "역대하 10~36장", "chapters": ["역대하 10장", "역대하 11장", "역대하 12장", "역대하 13장", "역대하 14장", "역대하 15장", "역대하 16장", "역대하 17장", "역대하 18장", "역대하 19장", "역대하 20장", "역대하 21장", "역대하 22장", "역대하 23장", "역대하 24장", "역대하 25장", "역대하 26장", "역대하 27장", "역대하 28장", "역대하 29장", "역대하 30장", "역대하 31장", "역대하 32장", "역대하 33장", "역대하 34장", "역대하 35장", "역대하 36장"]}, {"file": "ezr-01-10", "title": "에스라 1~10장", "chapters": ["에스라 1장", "에스라 2장", "에스라 3장", "에스라 4장", "에스라 5장", "에스라 6장", "에스라 7장", "에스라 8장", "에스라 9장", "에스라 10장"]}, {"file": "neh-01-13", "title": "느헤미야 1~13장", "chapters": ["느헤미야 1장", "느헤미야 2장", "느헤미야 3장", "느헤미야 4장", "느헤미야 5장", "느헤미야 6장", "느헤미야 7장", "느헤미야 8장", "느헤미야 9장", "느헤미야 10장", "느헤미야 11장", "느헤미야 12장", "느헤미야 13장"]}, {"file": "est-01-10", "title": "에스더 1~10장", "chapters": ["에스더 1장", "에스더 2장", "에스더 3장", "에스더 4장", "에스더 5장", "에스더 6장", "에스더 7장", "에스더 8장", "에스더 9장", "에스더 10장"]}, {"file": "job-01-21", "title": "욥기 1~21장", "chapters": ["욥기 1장", "욥기 2장", "욥기 3장", "욥기 4장", "욥기 5장", "욥기 6장", "욥기 7장", "욥기 8장", "욥기 9장", "욥기 10장", "욥기 11장", "욥기 12장", "욥기 13장", "욥기 14장", "욥기 15장", "욥기 16장", "욥기 17장", "욥기 18장", "욥기 19장", "욥기 20장", "욥기 21장"]}, {"file": "job-22-42", "title": "욥기 22~42장", "chapters": ["욥기 22장", "욥기 23장", "욥기 24장", "욥기 25장", "욥기 26장", "욥기 27장", "욥기 28장", "욥기 29장", "욥기 30장", "욥기 31장", "욥기 32장", "욥기 33장", "욥기 34장", "욥기 35장", "욥기 36장", "욥기 37장", "욥기 38장", "욥기 39장", "욥기 40장", "욥기 41장", "욥기 42장"]}, {"file": "psa-001-041", "title": "시편 1~41편", "chapters": ["시편 1편", "시편 2편", "시편 3편", "시편 4편", "시편 5편", "시편 6편", "시편 7편", "시편 8편", "시편 9편", "시편 10편", "시편 11편", "시편 12편", "시편 13편", "시편 14편", "시편 15편", "시편 16편", "시편 17편", "시편 18편", "시편 19편", "시편 20편", "시편 21편", "시편 22편", "시편 23편", "시편 24편", "시편 25편", "시편 26편", "시편 27편", "시편 28편", "시편 29편", "시편 30편", "시편 31편", "시편 32편", "시편 33편", "시편 34편", "시편 35편", "시편 36편", "시편 37편", "시편 38편", "시편 39편", "시편 40편", "시편 41편"]}, {"file": "psa-042-072", "title": "시편 42~72편", "chapters": ["시편 42편", "시편 43편", "시편 44편", "시편 45편", "시편 46편", "시편 47편", "시편 48편", "시편 49편", "시편 50편", "시편 51편", "시편 52편", "시편 53편", "시편 54편", "시편 55편", "시편 56편", "시편 57편", "시편 58편", "시편 59편", "시편 60편", "시편 61편", "시편 62편", "시편 63편", "시편 64편", "시편 65편", "시편 66편", "시편 67편", "시편 68편", "시편 69편", "시편 70편", "시편 71편", "시편 72편"]}, {"file": "psa-073-089", "title": "시편 73~89편", "chapters": ["시편 73편", "시편 74편", "시편 75편", "시편 76편", "시편 77편", "시편 78편", "시편 79편", "시편 80편", "시편 81편", "시편 82편", "시편 83편", "시편 84편", "시편 85편", "시편 86편", "시편 87편", "시편 88편", "시편 89편"]}, {"file": "psa-090-106", "title": "시편 90~106편", "chapters": ["시편 90편", "시편 91편", "시편 92편", "시편 93편", "시편 94편", "시편 95편", "시편 96편", "시편 97편", "시편 98편", "시편 99편", "시편 100편", "시편 101편", "시편 102편", "시편 103편", "시편 104편", "시편 105편", "시편 106편"]}, {"file": "psa-107-150", "title": "시편 107~150편", "chapters": ["시편 107편", "시편 108편", "시편 109편", "시편 110편", "시편 111편", "시편 112편", "시편 113편", "시편 114편", "시편 115편", "시편 116편", "시편 117편", "시편 118편", "시편 119편", "시편 120편", "시편 121편", "시편 122편", "시편 123편", "시편 124편", "시편 125편", "시편 126편", "시편 127편", "시편 128편", "시편 129편", "시편 130편", "시편 131편", "시편 132편", "시편 133편", "시편 134편", "시편 135편", "시편 136편", "시편 137편", "시편 138편", "시편 139편", "시편 140편", "시편 141편", "시편 142편", "시편 143편", "시편 144편", "시편 145편", "시편 146편", "시편 147편", "시편 148편", "시편 149편", "시편 150편"]}, {"file": "pro-01-31", "title": "잠언 1~31장", "chapters": ["잠언 1장", "잠언 2장", "잠언 3장", "잠언 4장", "잠언 5장", "잠언 6장", "잠언 7장", "잠언 8장", "잠언 9장", "잠언 10장", "잠언 11장", "잠언 12장", "잠언 13장", "잠언 14장", "잠언 15장", "잠언 16장", "잠언 17장", "잠언 18장", "잠언 19장", "잠언 20장", "잠언 21장", "잠언 22장", "잠언 23장", "잠언 24장", "잠언 25장", "잠언 26장", "잠언 27장", "잠언 28장", "잠언 29장", "잠언 30장", "잠언 31장"]}, {"file": "ecc-01-12", "title": "전도서 1~12장", "chapters": ["전도서 1장", "전도서 2장", "전도서 3장", "전도서 4장", "전도서 5장", "전도서 6장", "전도서 7장", "전도서 8장", "전도서 9장", "전도서 10장", "전도서 11장", "전도서 12장"]}, {"file": "sng-01-08", "title": "아가 1~8장", "chapters": ["아가 1장", "아가 2장", "아가 3장", "아가 4장", "아가 5장", "아가 6장", "아가 7장", "아가 8장"]}, {"file": "isa-01-39", "title": "이사야 1~39장", "chapters": ["이사야 1장", "이사야 2장", "이사야 3장", "이사야 4장", "이사야 5장", "이사야 6장", "이사야 7장", "이사야 8장", "이사야 9장", "이사야 10장", "이사야 11장", "이사야 12장", "이사야 13장", "이사야 14장", "이사야 15장", "이사야 16장", "이사야 17장", "이사야 18장", "이사야 19장", "이사야 20장", "이사야 21장", "이사야 22장", "이사야 23장", "이사야 24장", "이사야 25장", "이사야 26장", "이사야 27장", "이사야 28장", "이사야 29장", "이사야 30장", "이사야 31장", "이사야 32장", "이사야 33장", "이사야 34장", "이사야 35장", "이사야 36장", "이사야 37장", "이사야 38장", "이사야 39장"]}, {"file": "isa-40-66", "title": "이사야 40~66장", "chapters": ["이사야 40장", "이사야 41장", "이사야 42장", "이사야 43장", "이사야 44장", "이사야 45장", "이사야 46장", "이사야 47장", "이사야 48장", "이사야 49장", "이사야 50장", "이사야 51장", "이사야 52장", "이사야 53장", "이사야 54장", "이사야 55장", "이사야 56장", "이사야 57장", "이사야 58장", "이사야 59장", "이사야 60장", "이사야 61장", "이사야 62장", "이사야 63장", "이사야 64장", "이사야 65장", "이사야 66장"]}, {"file": "jer-01-25", "title": "예레미야 1~25장", "chapters": ["예레미야 1장", "예레미야 2장", "예레미야 3장", "예레미야 4장", "예레미야 5장", "예레미야 6장", "예레미야 7장", "예레미야 8장", "예레미야 9장", "예레미야 10장", "예레미야 11장", "예레미야 12장", "예레미야 13장", "예레미야 14장", "예레미야 15장", "예레미야 16장", "예레미야 17장", "예레미야 18장", "예레미야 19장", "예레미야 20장", "예레미야 21장", "예레미야 22장", "예레미야 23장", "예레미야 24장", "예레미야 25장"]}, {"file": "jer-26-52", "title": "예레미야 26~52장", "chapters": ["예레미야 26장", "예레미야 27장", "예레미야 28장", "예레미야 29장", "예레미야 30장", "예레미야 31장", "예레미야 32장", "예레미야 33장", "예레미야 34장", "예레미야 35장", "예레미야 36장", "예레미야 37장", "예레미야 38장", "예레미야 39장", "예레미야 40장", "예레미야 41장", "예레미야 42장", "예레미야 43장", "예레미야 44장", "예레미야 45장", "예레미야 46장", "예레미야 47장", "예레미야 48장", "예레미야 49장", "예레미야 50장", "예레미야 51장", "예레미야 52장"]}, {"file": "lam-01-05", "title": "예레미야애가 1~5장", "chapters": ["예레미야애가 1장", "예레미야애가 2장", "예레미야애가 3장", "예레미야애가 4장", "예레미야애가 5장"]}, {"file": "ezk-01-24", "title": "에스겔 1~24장", "chapters": ["에스겔 1장", "에스겔 2장", "에스겔 3장", "에스겔 4장", "에스겔 5장", "에스겔 6장", "에스겔 7장", "에스겔 8장", "에스겔 9장", "에스겔 10장", "에스겔 11장", "에스겔 12장", "에스겔 13장", "에스겔 14장", "에스겔 15장", "에스겔 16장", "에스겔 17장", "에스겔 18장", "에스겔 19장", "에스겔 20장", "에스겔 21장", "에스겔 22장", "에스겔 23장", "에스겔 24장"]}, {"file": "ezk-25-48", "title": "에스겔 25~48장", "chapters": ["에스겔 25장", "에스겔 26장", "에스겔 27장", "에스겔 28장", "에스겔 29장", "에스겔 30장", "에스겔 31장", "에스겔 32장", "에스겔 33장", "에스겔 34장", "에스겔 35장", "에스겔 36장", "에스겔 37장", "에스겔 38장", "에스겔 39장", "에스겔 40장", "에스겔 41장", "에스겔 42장", "에스겔 43장", "에스겔 44장", "에스겔 45장", "에스겔 46장", "에스겔 47장", "에스겔 48장"]}, {"file": "dan-01-12", "title": "다니엘 1~12장", "chapters": ["다니엘 1장", "다니엘 2장", "다니엘 3장", "다니엘 4장", "다니엘 5장", "다니엘 6장", "다니엘 7장", "다니엘 8장", "다니엘 9장", "다니엘 10장", "다니엘 11장", "다니엘 12장"]}, {"file": "hos-01-14", "title": "호세아 1~14장", "chapters": ["호세아 1장", "호세아 2장", "호세아 3장", "호세아 4장", "호세아 5장", "호세아 6장", "호세아 7장", "호세아 8장", "호세아 9장", "호세아 10장", "호세아 11장", "호세아 12장", "호세아 13장", "호세아 14장"]}, {"file": "jol-01-03", "title": "요엘 1~3장", "chapters": ["요엘 1장", "요엘 2장", "요엘 3장"]}, {"file": "amo-01-09", "title": "아모스 1~9장", "chapters": ["아모스 1장", "아모스 2장", "아모스 3장", "아모스 4장", "아모스 5장", "아모스 6장", "아모스 7장", "아모스 8장", "아모스 9장"]}, {"file": "oba-01", "title": "오바댜 1장", "chapters": ["오바댜 1장"]}, {"file": "jon-01-04", "title": "요나 1~4장", "chapters": ["요나 1장", "요나 2장", "요나 3장", "요나 4장"]}, {"file": "mic-01-07", "title": "미가 1~7장", "chapters": ["미가 1장", "미가 2장", "미가 3장", "미가 4장", "미가 5장", "미가 6장", "미가 7장"]}, {"file": "nam-01-03", "title": "나훔 1~3장", "chapters": ["나훔 1장", "나훔 2장", "나훔 3장"]}, {"file": "hab-01-03", "title": "하박국 1~3장", "chapters": ["하박국 1장", "하박국 2장", "하박국 3장"]}, {"file": "zep-01-03", "title": "스바냐 1~3장", "chapters": ["스바냐 1장", "스바냐 2장", "스바냐 3장"]}, {"file": "hag-01-02", "title": "학개 1~2장", "chapters": ["학개 1장", "학개 2장"]}, {"file": "zec-01-14", "title": "스가랴 1~14장", "chapters": ["스가랴 1장", "스가랴 2장", "스가랴 3장", "스가랴 4장", "스가랴 5장", "스가랴 6장", "스가랴 7장", "스가랴 8장", "스가랴 9장", "스가랴 10장", "스가랴 11장", "스가랴 12장", "스가랴 13장", "스가랴 14장"]}, {"file": "mal-01-04", "title": "말라기 1~4장", "chapters": ["말라기 1장", "말라기 2장", "말라기 3장", "말라기 4장"]}, {"file": "mat-01-14", "title": "마태복음 1~14장", "chapters": ["마태복음 1장", "마태복음 2장", "마태복음 3장", "마태복음 4장", "마태복음 5장", "마태복음 6장", "마태복음 7장", "마태복음 8장", "마태복음 9장", "마태복음 10장", "마태복음 11장", "마태복음 12장", "마태복음 13장", "마태복음 14장"]}, {"file": "mat-15-28", "title": "마태복음 15~28장", "chapters": ["마태복음 15장", "마태복음 16장", "마태복음 17장", "마태복음 18장", "마태복음 19장", "마태복음 20장", "마태복음 21장", "마태복음 22장", "마태복음 23장", "마태복음 24장", "마태복음 25장", "마태복음 26장", "마태복음 27장", "마태복음 28장"]}, {"file": "mrk-01-16", "title": "마가복음 1~16장", "chapters": ["마가복음 1장", "마가복음 2장", "마가복음 3장", "마가복음 4장", "마가복음 5장", "마가복음 6장", "마가복음 7장", "마가복음 8장", "마가복음 9장", "마가복음 10장", "마가복음 11장", "마가복음 12장", "마가복음 13장", "마가복음 14장", "마가복음 15장", "마가복음 16장"]}, {"file": "luk-01-12", "title": "누가복음 1~12장", "chapters": ["누가복음 1장", "누가복음 2장", "누가복음 3장", "누가복음 4장", "누가복음 5장", "누가복음 6장", "누가복음 7장", "누가복음 8장", "누가복음 9장", "누가복음 10장", "누가복음 11장", "누가복음 12장"]}, {"file": "luk-13-24", "title": "누가복음 13~24장", "chapters": ["누가복음 13장", "누가복음 14장", "누가복음 15장", "누가복음 16장", "누가복음 17장", "누가복음 18장", "누가복음 19장", "누가복음 20장", "누가복음 21장", "누가복음 22장", "누가복음 23장", "누가복음 24장"]}, {"file": "jhn-01-12", "title": "요한복음 1~12장", "chapters": ["요한복음 1장", "요한복음 2장", "요한복음 3장", "요한복음 4장", "요한복음 5장", "요한복음 6장", "요한복음 7장", "요한복음 8장", "요한복음 9장", "요한복음 10장", "요한복음 11장", "요한복음 12장"]}, {"file": "jhn-13-21", "title": "요한복음 13~21장", "chapters": ["요한복음 13장", "요한복음 14장", "요한복음 15장", "요한복음 16장", "요한복음 17장", "요한복음 18장", "요한복음 19장", "요한복음 20장", "요한복음 21장"]}, {"file": "act-01-14", "title": "사도행전 1~14장", "chapters": ["사도행전 1장", "사도행전 2장", "사도행전 3장", "사도행전 4장", "사도행전 5장", "사도행전 6장", "사도행전 7장", "사도행전 8장", "사도행전 9장", "사도행전 10장", "사도행전 11장", "사도행전 12장", "사도행전 13장", "사도행전 14장"]}, {"file": "act-15-28", "title": "사도행전 15~28장", "chapters": ["사도행전 15장", "사도행전 16장", "사도행전 17장", "사도행전 18장", "사도행전 19장", "사도행전 20장", "사도행전 21장", "사도행전 22장", "사도행전 23장", "사도행전 24장", "사도행전 25장", "사도행전 26장", "사도행전 27장", "사도행전 28장"]}, {"file": "rom-01-16", "title": "로마서 1~16장", "chapters": ["로마서 1장", "로마서 2장", "로마서 3장", "로마서 4장", "로마서 5장", "로마서 6장", "로마서 7장", "로마서 8장", "로마서 9장", "로마서 10장", "로마서 11장", "로마서 12장", "로마서 13장", "로마서 14장", "로마서 15장", "로마서 16장"]}, {"file": "1co-01-16", "title": "고린도전서 1~16장", "chapters": ["고린도전서 1장", "고린도전서 2장", "고린도전서 3장", "고린도전서 4장", "고린도전서 5장", "고린도전서 6장", "고린도전서 7장", "고린도전서 8장", "고린도전서 9장", "고린도전서 10장", "고린도전서 11장", "고린도전서 12장", "고린도전서 13장", "고린도전서 14장", "고린도전서 15장", "고린도전서 16장"]}, {"file": "2co-01-13", "title": "고린도후서 1~13장", "chapters": ["고린도후서 1장", "고린도후서 2장", "고린도후서 3장", "고린도후서 4장", "고린도후서 5장", "고린도후서 6장", "고린도후서 7장", "고린도후서 8장", "고린도후서 9장", "고린도후서 10장", "고린도후서 11장", "고린도후서 12장", "고린도후서 13장"]}, {"file": "gal-01-06", "title": "갈라디아서 1~6장", "chapters": ["갈라디아서 1장", "갈라디아서 2장", "갈라디아서 3장", "갈라디아서 4장", "갈라디아서 5장", "갈라디아서 6장"]}, {"file": "eph-01-06", "title": "에베소서 1~6장", "chapters": ["에베소서 1장", "에베소서 2장", "에베소서 3장", "에베소서 4장", "에베소서 5장", "에베소서 6장"]}, {"file": "php-01-04", "title": "빌립보서 1~4장", "chapters": ["빌립보서 1장", "빌립보서 2장", "빌립보서 3장", "빌립보서 4장"]}, {"file": "col-01-04", "title": "골로새서 1~4장", "chapters": ["골로새서 1장", "골로새서 2장", "골로새서 3장", "골로새서 4장"]}, {"file": "1th-01-05", "title": "데살로니가전서 1~5장", "chapters": ["데살로니가전서 1장", "데살로니가전서 2장", "데살로니가전서 3장", "데살로니가전서 4장", "데살로니가전서 5장"]}, {"file": "2th-01-03", "title": "데살로니가후서 1~3장", "chapters": ["데살로니가후서 1장", "데살로니가후서 2장", "데살로니가후서 3장"]}, {"file": "1ti-01-06", "title": "디모데전서 1~6장", "chapters": ["디모데전서 1장", "디모데전서 2장", "디모데전서 3장", "디모데전서 4장", "디모데전서 5장", "디모데전서 6장"]}, {"file": "2ti-01-04", "title": "디모데후서 1~4장", "chapters": ["디모데후서 1장", "디모데후서 2장", "디모데후서 3장", "디모데후서 4장"]}, {"file": "tit-01-03", "title": "디도서 1~3장", "chapters": ["디도서 1장", "디도서 2장", "디도서 3장"]}, {"file": "phm-01", "title": "빌레몬서 1장", "chapters": ["빌레몬서 1장"]}, {"file": "heb-01-13", "title": "히브리서 1~13장", "chapters": ["히브리서 1장", "히브리서 2장", "히브리서 3장", "히브리서 4장", "히브리서 5장", "히브리서 6장", "히브리서 7장", "히브리서 8장", "히브리서 9장", "히브리서 10장", "히브리서 11장", "히브리서 12장", "히브리서 13장"]}, {"file": "jas-01-05", "title": "야고보서 1~5장", "chapters": ["야고보서 1장", "야고보서 2장", "야고보서 3장", "야고보서 4장", "야고보서 5장"]}, {"file": "1pe-01-05", "title": "베드로전서 1~5장", "chapters": ["베드로전서 1장", "베드로전서 2장", "베드로전서 3장", "베드로전서 4장", "베드로전서 5장"]}, {"file": "2pe-01-03", "title": "베드로후서 1~3장", "chapters": ["베드로후서 1장", "베드로후서 2장", "베드로후서 3장"]}, {"file": "1jn-01-05", "title": "요한일서 1~5장", "chapters": ["요한일서 1장", "요한일서 2장", "요한일서 3장", "요한일서 4장", "요한일서 5장"]}, {"file": "2jn-01", "title": "요한이서 1장", "chapters": ["요한이서 1장"]}, {"file": "3jn-01", "title": "요한삼서 1장", "chapters": ["요한삼서 1장"]}, {"file": "jud-01", "title": "유다서 1장", "chapters": ["유다서 1장"]}, {"file": "rev-01-22", "title": "요한계시록 1~22장", "chapters": ["요한계시록 1장", "요한계시록 2장", "요한계시록 3장", "요한계시록 4장", "요한계시록 5장", "요한계시록 6장", "요한계시록 7장", "요한계시록 8장", "요한계시록 9장", "요한계시록 10장", "요한계시록 11장", "요한계시록 12장", "요한계시록 13장", "요한계시록 14장", "요한계시록 15장", "요한계시록 16장", "요한계시록 17장", "요한계시록 18장", "요한계시록 19장", "요한계시록 20장", "요한계시록 21장", "요한계시록 22장"]}]</script>
@@ -130,7 +172,7 @@ const BOOKS = [];
 FLAT.forEach((f, i) => {
   const name = f.id.replace(/\s*\d+(장|편)$/, '');
   let b = BOOKS[BOOKS.length - 1];
-  if (!b || b.name !== name) BOOKS.push(b = { name, start: i, n: 0 });
+  if (!b || b.name !== name) BOOKS.push(b = { name, code: MANIFEST[f.pi].file.split('-')[0], start: i, n: 0 });
   f.b = BOOKS.length - 1; f.label = f.id.slice(name.length).trim(); b.n++;
 });
 const cache = {};
@@ -212,43 +254,130 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const noAccent = s => s.normalize('NFD').replace(/[֑-ֽֿ֯]/g, '').normalize('NFC');
 const show = (t, lang) => lang === 'he' && !state.accent ? noAccent(t) : t;
 
+const SITE = 'https://freddiejeon.github.io/original-bible/';
+const now = () => FLAT.findIndex(f => f.pi === state.part && f.ci === state.ch);
+
 function renderBar() {
-  $('book').innerHTML = BOOKS.map((b, bi) => `<option value="${bi}">${esc(b.name)}</option>`).join('');
-  $('toggles').innerHTML = TOGGLES.map(([k, label]) => `<button class="chip" data-t="${k}" aria-pressed="${!!state[k]}">${label}</button>`).join('') +
-    `<button class="chip" data-size="-1" aria-label="글자 작게">가−</button><button class="chip" data-size="1" aria-label="글자 크게">가+</button>`;
+  $('toggles').innerHTML = TOGGLES.map(([k, label]) => `<button class="chip" data-t="${k}" aria-pressed="${!!state[k]}">${label}</button>`).join('');
+  setScale();
+}
+function setScale() {
+  document.documentElement.style.setProperty('--scale', state.scale);
+  $('size').textContent = Math.round(state.scale * 100) + '%';
 }
 
-async function goTo(part, ch, top) {
-  closeSheet();
-  state.part = part; state.ch = ch; save('state', state);
-  const at = FLAT.findIndex(f => f.pi === part && f.ci === ch), bi = FLAT[at].b;
-  $('book').value = bi;
-  if ($('chapter').dataset.book !== String(bi)) {
-    $('chapter').dataset.book = bi;
-    $('chapter').innerHTML = FLAT.slice(BOOKS[bi].start, BOOKS[bi].start + BOOKS[bi].n)
-      .map((f, k) => `<option value="${BOOKS[bi].start + k}">${esc(f.label)}</option>`).join('');
+// ---------- 주소: #gen-1 또는 #gen-1-3 (책-장-절) ----------
+const slug = (at, v) => BOOKS[FLAT[at].b].code + '-' + (at - BOOKS[FLAT[at].b].start + 1) + (v ? '-' + v : '');
+function readHash() {
+  const m = /^#(\w+)-(\d+)(?:-(\d+))?$/.exec(location.hash), b = m && BOOKS.find(b => b.code === m[1]);
+  return b && +m[2] >= 1 && +m[2] <= b.n ? { at: b.start + +m[2] - 1, v: +m[3] || 0 } : null;
+}
+function route() { const t = readHash(); if (t) goTo(t.at, t.v); }
+function nav(at, v) {
+  const hash = '#' + slug(at, v), layer = inLayer();
+  hideLayer();
+  if (hash === location.hash) { if (layer) history.back(); goTo(at, v); }
+  else if (layer) location.replace(hash);   // 열린 창의 기록 자리를 새 장이 대신한다
+  else location.hash = hash;
+}
+
+// ---------- 창(단어 분석·고르기·보기 설정): 한 번에 하나만 열리고, 뒤로 가기로 닫힌다 ----------
+const inLayer = () => !!(history.state && history.state.layer);
+let layer = null;
+function openLayer(id) {
+  if (layer !== id) hideLayer();
+  if (!inLayer()) try { history.pushState({ layer: 1 }, ''); } catch (e) {}
+  layer = id;
+  if (id === 'pick') { if (!$('pick').open) $('pick').showModal(); } else $(id).hidden = false;
+  $('setBtn').setAttribute('aria-expanded', id === 'set');
+}
+function hideLayer() {
+  if (!layer) return;
+  const id = layer; layer = null;
+  if (id === 'pick') $('pick').close(); else $(id).hidden = true;
+  $('setBtn').setAttribute('aria-expanded', false);
+  if (id !== 'sheet') return;
+  if (player) player.pause();
+  document.querySelector('main').style.paddingBottom = '';
+  const on = document.querySelector('.w.on');
+  if (on) { on.classList.remove('on'); on.focus({ preventScroll: true }); }
+}
+function closeLayer() { if (!layer) return; hideLayer(); if (inLayer()) history.back(); }
+
+async function loadPart(part) {
+  if (!cache[part]) {
+    const r = await fetch('parts/' + MANIFEST[part].file + '.json');
+    if (!r.ok) throw new Error(r.status);
+    cache[part] = await r.json();
   }
-  $('chapter').value = at;
+  return cache[part];
+}
+const LOADING = '<p class="lead">본문을 불러오는 중입니다.</p>';
+const FAILED = '<p class="lead">본문을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p>';
+
+async function goTo(at, v) {
+  hideLayer();
+  const { pi: part, ci: ch } = FLAT[at];
+  state.part = part; state.ch = ch; save('state', state);
+  $('where').innerHTML = `<span>${esc(BOOKS[FLAT[at].b].name)}</span>${esc(FLAT[at].label)} ▾`;
   $('prev').disabled = at === 0; $('next').disabled = at === FLAT.length - 1;
+  $('ends').innerHTML = '';
   try {
-    if (!cache[part]) {
-      $('verses').innerHTML = '<p class="lead">본문을 불러오는 중입니다.</p>';
-      const r = await fetch('parts/' + MANIFEST[part].file + '.json');
-      if (!r.ok) throw new Error(r.status);
-      cache[part] = await r.json();
-    }
+    if (!cache[part]) $('verses').innerHTML = LOADING;
+    await loadPart(part);
   } catch (e) {
-    $('verses').innerHTML = '<p class="lead">본문을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p>';
+    if (now() === at) $('verses').innerHTML = FAILED;
     return;
   }
-  if (state.part !== part || state.ch !== ch) return;
+  if (now() !== at) return;
   DATA = cache[part];
+  here = v;
   renderVerses();
-  if (top) scrollTo(0, 0);
+  $('ends').innerHTML = (at ? `<button class="chip" data-by="-1">‹ ${esc(FLAT[at - 1].id)}</button>` : '') +
+    (at < FLAT.length - 1 ? `<button class="chip" data-by="1">${esc(FLAT[at + 1].id)} ›</button>` : '');
+  const el = v && document.querySelector('.verse.here');
+  if (!el) { scrollTo(0, 0); return; }
+  const toVerse = () => scrollTo(0, scrollY + el.getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom);
+  toVerse();
+  const y = scrollY;
+  document.fonts.ready.then(() => { if (el.isConnected && scrollY === y) toVerse(); });   // 글꼴이 늦게 와서 밀린 자리를 맞춘다
 }
-function step(by) {
-  const at = FLAT.findIndex(f => f.pi === state.part && f.ci === state.ch), f = FLAT[at + by];
-  if (f) goTo(f.pi, f.ci, true);
+let here = 0;
+function step(by) { const at = now() + by; if (FLAT[at]) nav(at); }
+
+// ---------- 책 → 장 → 절 고르기 ----------
+let pk = null;
+function pick(tab, at) {
+  const cur = now();
+  pk = { tab, at };
+  const b = BOOKS[FLAT[at].b], cell = (key, val, label, on) => `<button class="chip" data-${key}="${val}" aria-pressed="${on}">${esc(label)}</button>`;
+  $('pickTop').innerHTML = [['book', b.name], ['ch', FLAT[at].label], ['v', '절']].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${k === tab}">${esc(t)}</button>`).join('') +
+    '<button class="close" data-x aria-label="닫기">×</button>';
+  const books = (from, to) => '<div class="grid books">' + BOOKS.slice(from, to).map((x, i) => cell('b', from + i, x.name, from + i === FLAT[at].b)).join('') + '</div>';
+  const nt = BOOKS.findIndex(x => x.code === 'mat');
+  if (tab === 'book') $('pickIn').innerHTML = '<h2>구약</h2>' + books(0, nt) + '<h2>신약</h2>' + books(nt);
+  if (tab === 'ch') $('pickIn').innerHTML = `<h2>${esc(b.name)}</h2><div class="grid">` + Array.from({ length: b.n }, (_, i) => cell('c', b.start + i, i + 1, b.start + i === cur)).join('') + '</div>';
+  if (tab === 'v') {
+    const mine = pk;
+    $('pickIn').innerHTML = LOADING;
+    loadPart(FLAT[at].pi).then(d => {
+      if (pk === mine) $('pickIn').innerHTML = `<button class="chip whole" data-v="0">${esc(FLAT[at].id)} 처음부터</button><div class="grid">` +
+        d.chapters[FLAT[at].ci].verses.map(x => cell('v', x.n, x.n, at === cur && x.n === here)).join('') + '</div>';
+    }, () => { if (pk === mine) $('pickIn').innerHTML = FAILED; });
+  }
+  openLayer('pick');
+  $('pick').scrollTop = 0;
+}
+
+let toastT = 0;
+function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 2500); }
+function markVerse(n) {
+  here = n;
+  document.querySelectorAll('.verse').forEach((e, i) => e.classList.toggle('here', DATA.chapters[state.ch].verses[i].n === n));
+  const at = now(), hash = '#' + slug(at, n), ref = FLAT[at].id + ' ' + n + '절';
+  try { history.replaceState(history.state, '', hash); } catch (e) {}
+  const fail = () => toast(ref + ' 주소: ' + SITE + hash);
+  try { navigator.clipboard.writeText(SITE + hash).then(() => toast(ref + ' 주소를 복사했습니다.'), fail); } catch (e) { fail(); }
 }
 
 function renderVerses() {
@@ -262,11 +391,10 @@ function renderVerses() {
         (state.pron ? `<span class="p">${esc(w.hg)}</span>` : '') + (state.gloss ? `<span class="g">${esc(w.gl)}</span>` : '') + '</button>';
     }).join('');
     const trans = (state.ko ? `<p class="ko">${esc(v.ko)}</p>` : '') + (state.en ? `<p class="en">${esc(v.en)}</p>` : '');
-    return `<article class="verse"><div class="num">${v.n}</div><div class="body${solo ? ' solo' : ''}">` +
+    return `<article class="verse${v.n === here ? ' here' : ''}"><button class="num" data-n="${v.n}" aria-label="${v.n}절 주소 복사"><span>${v.n}</span></button><div class="body${solo ? ' solo' : ''}">` +
       (solo ? '' : `<div class="trans">${trans}</div>`) +
       (words ? `<div class="words ${c.lang}">${words}</div>` : `<p class="lead">원어 본문(${c.lang === 'gr' ? 'SBLGNT' : 'WLC'})에는 이 절이 없습니다.</p>`) + '</div></article>';
   }).join('');
-  document.documentElement.style.setProperty('--scale', state.scale);
 }
 
 function openWord(vi, wi, btn) {
@@ -292,8 +420,8 @@ function openWord(vi, wi, btn) {
     `<button class="close" id="close" aria-label="닫기">×</button></div>` +
     (AUDIO && w.a ? `<button class="play" id="play">▶ 듣기</button>` : '') +
     (w.note ? `<p class="help">${esc(w.note)}</p>` : '') + segs + help;
-  $('sheet').hidden = false;
-  $('close').onclick = closeSheet;
+  openLayer('sheet');
+  $('close').onclick = closeLayer;
   if ($('play')) $('play').onclick = () => playWord(w.a);
   $('sheet').scrollTop = 0;
   $('close').focus({ preventScroll: true });
@@ -309,28 +437,40 @@ function playWord(name) {
     if (!$('playErr') && $('play')) $('play').insertAdjacentHTML('afterend', '<p class="play-err" id="playErr">음성을 불러오지 못했습니다. 처음 듣는 단어는 인터넷 연결이 필요합니다.</p>');
   });
 }
-function closeSheet() {
-  if (player) player.pause();
-  $('sheet').hidden = true;
-  document.querySelector('main').style.paddingBottom = '';
-  const on = document.querySelector('.w.on');
-  if (on) { on.classList.remove('on'); on.focus({ preventScroll: true }); }
-}
 
-$('book').addEventListener('change', e => { const f = FLAT[BOOKS[+e.target.value].start]; goTo(f.pi, f.ci, true); });
-$('chapter').addEventListener('change', e => { const f = FLAT[+e.target.value]; goTo(f.pi, f.ci, true); });
+$('where').addEventListener('click', () => pick('book', now()));
+$('pick').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+$('pick').addEventListener('click', e => {
+  if (e.target === $('pick')) return closeLayer();
+  const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if ('x' in d) closeLayer();
+  else if (d.tab) pick(d.tab, pk.at);
+  else if (d.b) { const at = BOOKS[d.b].start; pick(BOOKS[d.b].n > 1 ? 'ch' : 'v', at); }
+  else if (d.c) pick('v', +d.c);
+  else if (d.v) nav(pk.at, +d.v);
+});
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
-$('toggles').addEventListener('click', e => {
+$('ends').addEventListener('click', e => { const b = e.target.closest('button'); if (b) step(+b.dataset.by); });
+$('setBtn').addEventListener('click', () => layer === 'set' ? closeLayer() : openLayer('set'));
+document.addEventListener('click', e => { if (layer === 'set' && !e.target.closest('#set, #setBtn')) closeLayer(); });
+$('set').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.t) { state[b.dataset.t] = !state[b.dataset.t]; b.setAttribute('aria-pressed', state[b.dataset.t]); renderVerses(); }
-  if (b.dataset.size) { state.scale = Math.min(1.5, Math.max(.8, +(state.scale + b.dataset.size * .1).toFixed(1))); document.documentElement.style.setProperty('--scale', state.scale); }
+  if (b.dataset.size) { state.scale = Math.min(1.5, Math.max(.8, +(state.scale + b.dataset.size * .1).toFixed(1))); setScale(); }
   save('state', state);
 });
-$('verses').addEventListener('click', e => { const b = e.target.closest('.w'); if (b) openWord(+b.dataset.v, +b.dataset.w, b); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+$('verses').addEventListener('click', e => {
+  const b = e.target.closest('.w, .num'); if (!b) return;
+  if (b.dataset.n) markVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && layer !== 'pick') closeLayer(); });
+addEventListener('popstate', () => { if (!inLayer()) hideLayer(); });
+addEventListener('hashchange', route);
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 renderBar();
-document.documentElement.style.setProperty('--scale', state.scale);
-goTo(state.part, state.ch);
+if (!readHash()) try { history.replaceState(null, '', '#' + slug(now())); } catch (e) {}
+const first = readHash();
+goTo(first ? first.at : now(), first ? first.v : 0);
 </script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});navigator.serviceWorker.register('sw.js')}</script></body></html>

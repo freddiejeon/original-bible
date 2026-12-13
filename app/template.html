@@ -1,4 +1,5 @@
 <title>원어 대조 성경</title>
+<meta name="claude:search" content="개역한글과 KJV를 히브리어·헬라어 원문과 절별로 나란히 읽는 대조 성경. 책, 장, 절을 골라 이동하고, 원어 단어를 누르면 뜻과 문법, 발음이 나온다. 인터리니어 성경, interlinear Bible, 원어 성경 공부 도구.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=GFS+Didot&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500&display=swap">
@@ -23,26 +24,59 @@
 * { box-sizing: border-box; }
 body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--ui); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
-button, select { font: inherit; color: inherit; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
 .bar-in { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .bar h1 { margin: 0; font: 700 17px/1.2 var(--ko); }
-select { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-height: 36px; }
-.toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.chip { border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 5px 9px; min-height: 36px; font-size: 13px; cursor: pointer; color: var(--muted); }
-.nav { display: flex; gap: 6px; align-items: center; }
+.nav { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 5px 12px; min-width: 44px; min-height: 44px; font-size: 14px; cursor: pointer; color: var(--muted); }
 .chip:disabled { opacity: .4; cursor: default; }
 .chip[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--ink); font-weight: 500; }
+#where { color: var(--ink); background: var(--paper); font-size: 16px; font-weight: 500; white-space: nowrap; display: flex; gap: .3em; min-width: 0; align-items: center; }
+#where span { overflow: hidden; text-overflow: ellipsis; }
+#setBtn { margin-left: auto; flex: none; }
+@media (max-width: 599px) {
+  .bar { padding-block: 6px; }
+  .bar-in { flex-wrap: nowrap; gap: 8px; }
+  #where { padding-inline: 10px; } #setBtn span { display: none; }
+  .bar .set { width: 100%; border-inline: 0; }
+  .bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.set { position: absolute; top: 100%; right: max(0px, calc((100% - 1212px) / 2)); width: min(340px, 100%); background: var(--surface); border: 1px solid var(--line); border-top: 0; padding: 14px 16px 16px; }
+.set p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row + p { margin-top: 14px; }
+#size { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 책·장·절 고르기 */
+.pick { width: min(620px, 100%); max-width: 100%; height: min(760px, 100dvh); max-height: 100dvh; margin: auto; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.pick::backdrop { background: rgb(0 0 0 / .45); }
+html:has(.pick[open]) { overflow: hidden; }
+.pick-top { position: sticky; top: 0; display: flex; gap: 6px; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.pick-top .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-in { padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.pick-in h2 { margin: 16px 0 8px; font: 600 14px/1.4 var(--ui); color: var(--muted); }
+.pick-in h2:first-child { margin-top: 0; }
+.grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+.grid.books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.grid .chip { color: var(--ink); padding-inline: 4px; }
+.whole { width: 100%; margin-bottom: 10px; color: var(--ink); }
+@media (max-width: 639px) { .pick { height: 100dvh; border: 0; } }
 
 main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 70ch; }
 .lead b { color: var(--verb); font-weight: 600; }
 .verse { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; }
+.num { color: var(--accent); font: 600 14px/1.9 var(--ui); font-variant-numeric: tabular-nums; border: 0; background: transparent; border-radius: 4px; padding: 0; min-height: 44px; align-self: start; text-align: start; cursor: pointer; display: flex; align-items: flex-start; }
+.verse.here .num span { background: var(--accent); color: var(--surface); border-radius: 4px; padding: 0 6px; margin-left: -6px; }
+.ends { display: flex; gap: 10px; margin-top: 20px; }
+.ends .chip { flex: 1; min-height: 52px; font-size: 15px; color: var(--ink); background: var(--surface); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 10px 16px; font-size: 14px; width: max-content; max-width: calc(100% - 32px); }
 .body { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .trans { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ko { font: calc(17px * var(--scale))/1.7 var(--ko); margin: 0; word-break: keep-all; }
@@ -57,8 +91,8 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 18px 80px;
 .he .o { font: calc(25px * var(--scale))/1.5 var(--he); }
 .gr .o { font: calc(23px * var(--scale))/1.35 var(--gr); }
 .w.verb .o { color: var(--verb); }
-.w .p { font-size: 12px; color: var(--accent); direction: ltr; }
-.w .g { font-size: 11.5px; color: var(--muted); max-width: 9em; line-height: 1.3; word-break: keep-all; direction: ltr; }
+.w .p { font-size: calc(12px * var(--scale)); color: var(--accent); direction: ltr; }
+.w .g { font-size: calc(11.5px * var(--scale)); color: var(--muted); max-width: 9em; line-height: 1.3; word-break: keep-all; direction: ltr; }
 
 @media (min-width: 860px) {
   .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px; align-items: start; }
@@ -98,15 +132,21 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
   <h1>원어 대조 성경</h1>
   <div class="nav">
     <button class="chip" id="prev" aria-label="이전 장">‹</button>
-    <select id="book" aria-label="책 선택"></select>
-    <select id="chapter" aria-label="장 선택"></select>
+    <button class="chip" id="where" aria-haspopup="dialog" aria-label="책, 장, 절 고르기"></button>
     <button class="chip" id="next" aria-label="다음 장">›</button>
   </div>
-  <div class="toggles" id="toggles"></div>
+  <button class="chip" id="setBtn" aria-expanded="false" aria-controls="set" aria-label="보기 설정">보기<span> 설정</span></button>
+</div>
+<div class="set" id="set" hidden>
+  <p>표시할 내용</p>
+  <div class="row" id="toggles"></div>
+  <p>글자 크기</p>
+  <div class="row" id="sizes"><button class="chip" data-size="-1" aria-label="글자 작게">가−</button><span id="size"></span><button class="chip" data-size="1" aria-label="글자 크게">가+</button></div>
 </div></header>
 <main>
-  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
+  <p class="lead">원어 단어를 누르면 문법과 뜻이 나옵니다. <b>붉은 글자</b>는 동사입니다. 절 번호를 누르면 그 절의 주소가 복사됩니다. 구약과 신약 66권 전체(창세기~요한계시록)가 들어 있습니다. 에스라 4:8~6:18과 7:12~26, 예레미야 10:11, 다니엘 2:4 뒷부분~7:28은 아람어입니다.</p>
   <div id="verses"></div>
+  <nav class="ends" id="ends" aria-label="장 이동"></nav>
   <details>
     <summary>본문 출처와 한계</summary>
     <ul>
@@ -119,6 +159,8 @@ details ul { padding-left: 18px; margin: 8px 0; display: flex; flex-direction: c
     </ul>
   </details>
 </main>
+<dialog class="pick" id="pick" aria-label="책, 장, 절 고르기"><div class="pick-top" id="pickTop"></div><div class="pick-in" id="pickIn"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="단어 분석"><div class="sheet-in" id="sheetIn"></div></aside>
 
 <script type="application/json" id="manifest">__MANIFEST__</script>
@@ -130,7 +172,7 @@ const BOOKS = [];
 FLAT.forEach((f, i) => {
   const name = f.id.replace(/\s*\d+(장|편)$/, '');
   let b = BOOKS[BOOKS.length - 1];
-  if (!b || b.name !== name) BOOKS.push(b = { name, start: i, n: 0 });
+  if (!b || b.name !== name) BOOKS.push(b = { name, code: MANIFEST[f.pi].file.split('-')[0], start: i, n: 0 });
   f.b = BOOKS.length - 1; f.label = f.id.slice(name.length).trim(); b.n++;
 });
 const cache = {};
@@ -212,43 +254,130 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const noAccent = s => s.normalize('NFD').replace(/[֑-ֽֿ֯]/g, '').normalize('NFC');
 const show = (t, lang) => lang === 'he' && !state.accent ? noAccent(t) : t;
 
+const SITE = 'https://freddiejeon.github.io/original-bible/';
+const now = () => FLAT.findIndex(f => f.pi === state.part && f.ci === state.ch);
+
 function renderBar() {
-  $('book').innerHTML = BOOKS.map((b, bi) => `<option value="${bi}">${esc(b.name)}</option>`).join('');
-  $('toggles').innerHTML = TOGGLES.map(([k, label]) => `<button class="chip" data-t="${k}" aria-pressed="${!!state[k]}">${label}</button>`).join('') +
-    `<button class="chip" data-size="-1" aria-label="글자 작게">가−</button><button class="chip" data-size="1" aria-label="글자 크게">가+</button>`;
+  $('toggles').innerHTML = TOGGLES.map(([k, label]) => `<button class="chip" data-t="${k}" aria-pressed="${!!state[k]}">${label}</button>`).join('');
+  setScale();
+}
+function setScale() {
+  document.documentElement.style.setProperty('--scale', state.scale);
+  $('size').textContent = Math.round(state.scale * 100) + '%';
 }
 
-async function goTo(part, ch, top) {
-  closeSheet();
-  state.part = part; state.ch = ch; save('state', state);
-  const at = FLAT.findIndex(f => f.pi === part && f.ci === ch), bi = FLAT[at].b;
-  $('book').value = bi;
-  if ($('chapter').dataset.book !== String(bi)) {
-    $('chapter').dataset.book = bi;
-    $('chapter').innerHTML = FLAT.slice(BOOKS[bi].start, BOOKS[bi].start + BOOKS[bi].n)
-      .map((f, k) => `<option value="${BOOKS[bi].start + k}">${esc(f.label)}</option>`).join('');
+// ---------- 주소: #gen-1 또는 #gen-1-3 (책-장-절) ----------
+const slug = (at, v) => BOOKS[FLAT[at].b].code + '-' + (at - BOOKS[FLAT[at].b].start + 1) + (v ? '-' + v : '');
+function readHash() {
+  const m = /^#(\w+)-(\d+)(?:-(\d+))?$/.exec(location.hash), b = m && BOOKS.find(b => b.code === m[1]);
+  return b && +m[2] >= 1 && +m[2] <= b.n ? { at: b.start + +m[2] - 1, v: +m[3] || 0 } : null;
+}
+function route() { const t = readHash(); if (t) goTo(t.at, t.v); }
+function nav(at, v) {
+  const hash = '#' + slug(at, v), layer = inLayer();
+  hideLayer();
+  if (hash === location.hash) { if (layer) history.back(); goTo(at, v); }
+  else if (layer) location.replace(hash);   // 열린 창의 기록 자리를 새 장이 대신한다
+  else location.hash = hash;
+}
+
+// ---------- 창(단어 분석·고르기·보기 설정): 한 번에 하나만 열리고, 뒤로 가기로 닫힌다 ----------
+const inLayer = () => !!(history.state && history.state.layer);
+let layer = null;
+function openLayer(id) {
+  if (layer !== id) hideLayer();
+  if (!inLayer()) try { history.pushState({ layer: 1 }, ''); } catch (e) {}
+  layer = id;
+  if (id === 'pick') { if (!$('pick').open) $('pick').showModal(); } else $(id).hidden = false;
+  $('setBtn').setAttribute('aria-expanded', id === 'set');
+}
+function hideLayer() {
+  if (!layer) return;
+  const id = layer; layer = null;
+  if (id === 'pick') $('pick').close(); else $(id).hidden = true;
+  $('setBtn').setAttribute('aria-expanded', false);
+  if (id !== 'sheet') return;
+  if (player) player.pause();
+  document.querySelector('main').style.paddingBottom = '';
+  const on = document.querySelector('.w.on');
+  if (on) { on.classList.remove('on'); on.focus({ preventScroll: true }); }
+}
+function closeLayer() { if (!layer) return; hideLayer(); if (inLayer()) history.back(); }
+
+async function loadPart(part) {
+  if (!cache[part]) {
+    const r = await fetch('parts/' + MANIFEST[part].file + '.json');
+    if (!r.ok) throw new Error(r.status);
+    cache[part] = await r.json();
   }
-  $('chapter').value = at;
+  return cache[part];
+}
+const LOADING = '<p class="lead">본문을 불러오는 중입니다.</p>';
+const FAILED = '<p class="lead">본문을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p>';
+
+async function goTo(at, v) {
+  hideLayer();
+  const { pi: part, ci: ch } = FLAT[at];
+  state.part = part; state.ch = ch; save('state', state);
+  $('where').innerHTML = `<span>${esc(BOOKS[FLAT[at].b].name)}</span>${esc(FLAT[at].label)} ▾`;
   $('prev').disabled = at === 0; $('next').disabled = at === FLAT.length - 1;
+  $('ends').innerHTML = '';
   try {
-    if (!cache[part]) {
-      $('verses').innerHTML = '<p class="lead">본문을 불러오는 중입니다.</p>';
-      const r = await fetch('parts/' + MANIFEST[part].file + '.json');
-      if (!r.ok) throw new Error(r.status);
-      cache[part] = await r.json();
-    }
+    if (!cache[part]) $('verses').innerHTML = LOADING;
+    await loadPart(part);
   } catch (e) {
-    $('verses').innerHTML = '<p class="lead">본문을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p>';
+    if (now() === at) $('verses').innerHTML = FAILED;
     return;
   }
-  if (state.part !== part || state.ch !== ch) return;
+  if (now() !== at) return;
   DATA = cache[part];
+  here = v;
   renderVerses();
-  if (top) scrollTo(0, 0);
+  $('ends').innerHTML = (at ? `<button class="chip" data-by="-1">‹ ${esc(FLAT[at - 1].id)}</button>` : '') +
+    (at < FLAT.length - 1 ? `<button class="chip" data-by="1">${esc(FLAT[at + 1].id)} ›</button>` : '');
+  const el = v && document.querySelector('.verse.here');
+  if (!el) { scrollTo(0, 0); return; }
+  const toVerse = () => scrollTo(0, scrollY + el.getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom);
+  toVerse();
+  const y = scrollY;
+  document.fonts.ready.then(() => { if (el.isConnected && scrollY === y) toVerse(); });   // 글꼴이 늦게 와서 밀린 자리를 맞춘다
 }
-function step(by) {
-  const at = FLAT.findIndex(f => f.pi === state.part && f.ci === state.ch), f = FLAT[at + by];
-  if (f) goTo(f.pi, f.ci, true);
+let here = 0;
+function step(by) { const at = now() + by; if (FLAT[at]) nav(at); }
+
+// ---------- 책 → 장 → 절 고르기 ----------
+let pk = null;
+function pick(tab, at) {
+  const cur = now();
+  pk = { tab, at };
+  const b = BOOKS[FLAT[at].b], cell = (key, val, label, on) => `<button class="chip" data-${key}="${val}" aria-pressed="${on}">${esc(label)}</button>`;
+  $('pickTop').innerHTML = [['book', b.name], ['ch', FLAT[at].label], ['v', '절']].map(([k, t]) => `<button class="chip" data-tab="${k}" aria-pressed="${k === tab}">${esc(t)}</button>`).join('') +
+    '<button class="close" data-x aria-label="닫기">×</button>';
+  const books = (from, to) => '<div class="grid books">' + BOOKS.slice(from, to).map((x, i) => cell('b', from + i, x.name, from + i === FLAT[at].b)).join('') + '</div>';
+  const nt = BOOKS.findIndex(x => x.code === 'mat');
+  if (tab === 'book') $('pickIn').innerHTML = '<h2>구약</h2>' + books(0, nt) + '<h2>신약</h2>' + books(nt);
+  if (tab === 'ch') $('pickIn').innerHTML = `<h2>${esc(b.name)}</h2><div class="grid">` + Array.from({ length: b.n }, (_, i) => cell('c', b.start + i, i + 1, b.start + i === cur)).join('') + '</div>';
+  if (tab === 'v') {
+    const mine = pk;
+    $('pickIn').innerHTML = LOADING;
+    loadPart(FLAT[at].pi).then(d => {
+      if (pk === mine) $('pickIn').innerHTML = `<button class="chip whole" data-v="0">${esc(FLAT[at].id)} 처음부터</button><div class="grid">` +
+        d.chapters[FLAT[at].ci].verses.map(x => cell('v', x.n, x.n, at === cur && x.n === here)).join('') + '</div>';
+    }, () => { if (pk === mine) $('pickIn').innerHTML = FAILED; });
+  }
+  openLayer('pick');
+  $('pick').scrollTop = 0;
+}
+
+let toastT = 0;
+function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 2500); }
+function markVerse(n) {
+  here = n;
+  document.querySelectorAll('.verse').forEach((e, i) => e.classList.toggle('here', DATA.chapters[state.ch].verses[i].n === n));
+  const at = now(), hash = '#' + slug(at, n), ref = FLAT[at].id + ' ' + n + '절';
+  try { history.replaceState(history.state, '', hash); } catch (e) {}
+  const fail = () => toast(ref + ' 주소: ' + SITE + hash);
+  try { navigator.clipboard.writeText(SITE + hash).then(() => toast(ref + ' 주소를 복사했습니다.'), fail); } catch (e) { fail(); }
 }
 
 function renderVerses() {
@@ -262,11 +391,10 @@ function renderVerses() {
         (state.pron ? `<span class="p">${esc(w.hg)}</span>` : '') + (state.gloss ? `<span class="g">${esc(w.gl)}</span>` : '') + '</button>';
     }).join('');
     const trans = (state.ko ? `<p class="ko">${esc(v.ko)}</p>` : '') + (state.en ? `<p class="en">${esc(v.en)}</p>` : '');
-    return `<article class="verse"><div class="num">${v.n}</div><div class="body${solo ? ' solo' : ''}">` +
+    return `<article class="verse${v.n === here ? ' here' : ''}"><button class="num" data-n="${v.n}" aria-label="${v.n}절 주소 복사"><span>${v.n}</span></button><div class="body${solo ? ' solo' : ''}">` +
       (solo ? '' : `<div class="trans">${trans}</div>`) +
       (words ? `<div class="words ${c.lang}">${words}</div>` : `<p class="lead">원어 본문(${c.lang === 'gr' ? 'SBLGNT' : 'WLC'})에는 이 절이 없습니다.</p>`) + '</div></article>';
   }).join('');
-  document.documentElement.style.setProperty('--scale', state.scale);
 }
 
 function openWord(vi, wi, btn) {
@@ -292,8 +420,8 @@ function openWord(vi, wi, btn) {
     `<button class="close" id="close" aria-label="닫기">×</button></div>` +
     (AUDIO && w.a ? `<button class="play" id="play">▶ 듣기</button>` : '') +
     (w.note ? `<p class="help">${esc(w.note)}</p>` : '') + segs + help;
-  $('sheet').hidden = false;
-  $('close').onclick = closeSheet;
+  openLayer('sheet');
+  $('close').onclick = closeLayer;
   if ($('play')) $('play').onclick = () => playWord(w.a);
   $('sheet').scrollTop = 0;
   $('close').focus({ preventScroll: true });
@@ -309,27 +437,39 @@ function playWord(name) {
     if (!$('playErr') && $('play')) $('play').insertAdjacentHTML('afterend', '<p class="play-err" id="playErr">음성을 불러오지 못했습니다. 처음 듣는 단어는 인터넷 연결이 필요합니다.</p>');
   });
 }
-function closeSheet() {
-  if (player) player.pause();
-  $('sheet').hidden = true;
-  document.querySelector('main').style.paddingBottom = '';
-  const on = document.querySelector('.w.on');
-  if (on) { on.classList.remove('on'); on.focus({ preventScroll: true }); }
-}
 
-$('book').addEventListener('change', e => { const f = FLAT[BOOKS[+e.target.value].start]; goTo(f.pi, f.ci, true); });
-$('chapter').addEventListener('change', e => { const f = FLAT[+e.target.value]; goTo(f.pi, f.ci, true); });
+$('where').addEventListener('click', () => pick('book', now()));
+$('pick').addEventListener('cancel', e => { e.preventDefault(); closeLayer(); });
+$('pick').addEventListener('click', e => {
+  if (e.target === $('pick')) return closeLayer();
+  const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if ('x' in d) closeLayer();
+  else if (d.tab) pick(d.tab, pk.at);
+  else if (d.b) { const at = BOOKS[d.b].start; pick(BOOKS[d.b].n > 1 ? 'ch' : 'v', at); }
+  else if (d.c) pick('v', +d.c);
+  else if (d.v) nav(pk.at, +d.v);
+});
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
-$('toggles').addEventListener('click', e => {
+$('ends').addEventListener('click', e => { const b = e.target.closest('button'); if (b) step(+b.dataset.by); });
+$('setBtn').addEventListener('click', () => layer === 'set' ? closeLayer() : openLayer('set'));
+document.addEventListener('click', e => { if (layer === 'set' && !e.target.closest('#set, #setBtn')) closeLayer(); });
+$('set').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.t) { state[b.dataset.t] = !state[b.dataset.t]; b.setAttribute('aria-pressed', state[b.dataset.t]); renderVerses(); }
-  if (b.dataset.size) { state.scale = Math.min(1.5, Math.max(.8, +(state.scale + b.dataset.size * .1).toFixed(1))); document.documentElement.style.setProperty('--scale', state.scale); }
+  if (b.dataset.size) { state.scale = Math.min(1.5, Math.max(.8, +(state.scale + b.dataset.size * .1).toFixed(1))); setScale(); }
   save('state', state);
 });
-$('verses').addEventListener('click', e => { const b = e.target.closest('.w'); if (b) openWord(+b.dataset.v, +b.dataset.w, b); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+$('verses').addEventListener('click', e => {
+  const b = e.target.closest('.w, .num'); if (!b) return;
+  if (b.dataset.n) markVerse(+b.dataset.n); else openWord(+b.dataset.v, +b.dataset.w, b);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer && layer !== 'pick') closeLayer(); });
+addEventListener('popstate', () => { if (!inLayer()) hideLayer(); });
+addEventListener('hashchange', route);
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 renderBar();
-document.documentElement.style.setProperty('--scale', state.scale);
-goTo(state.part, state.ch);
+if (!readHash()) try { history.replaceState(null, '', '#' + slug(now())); } catch (e) {}
+const first = readHash();
+goTo(first ? first.at : now(), first ? first.v : 0);
 </script>
