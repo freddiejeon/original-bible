@@ -17,6 +17,7 @@ function ranged(req, r) {
 }
 
 async function same(r, f) {
+  if (!r || !r.ok) return false;
   const d = new Uint8Array(await crypto.subtle.digest('SHA-1', await r.clone().arrayBuffer()));
   return [...d].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(FILES[f]);
 }
@@ -24,10 +25,8 @@ async function same(r, f) {
 async function store(c, f) {
   if (await c.match(key(f))) return;
   let r = await caches.match(f, { ignoreSearch: true });   // 해시 없이 저장하던 옛 버전의 파일도 내용이 같으면 그대로 쓴다
-  if (!r || !await same(r, f)) {
-    r = await fetch(key(f));
-    if (!r.ok || !await same(r, f)) throw new Error('받지 못함: ' + f);
-  }
+  for (let n = 0; n < 3 && !await same(r, f); n++) r = await fetch(key(f), { cache: 'no-store' }).catch(() => null);   // 잠깐 끊긴 것은 다시 시도한다
+  if (!await same(r, f)) throw new Error('받지 못함: ' + f);
   await c.put(key(f), r);
 }
 async function install() {
