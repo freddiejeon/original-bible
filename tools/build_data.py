@@ -667,6 +667,9 @@ def side_text(name, book, ch):
     if (name, book, ch) == ('korean', 19, 72) and 20 not in out:   # 개역한글 시편 72:20이 19절에 붙어 있다
         out[19], out[20] = (x.strip() for x in out[19].split('이새의 아들', 1))
         out[20] = '이새의 아들 ' + out[20]
+    if (name, book, ch) == ('kjv', 64, 1) and 15 not in out:   # KJV 요한삼서 14절 뒷부분이 개역한글·SBLGNT의 15절이다
+        out[14], rest = out[14].split(' Peace be to thee.')
+        out[15] = '(KJV 14절 뒷부분) Peace be to thee.' + rest
     if name == 'korean' and (book, ch) in KO_MERGED:
         out[KO_MERGED[book, ch]] = f'({KO_MERGED[book, ch] - 1}절과 합쳐 번역됨)'
     for n in NO_ORIGINAL.get((book, ch), []) + KO_MISSING.get((book, ch), []):   # getBible 개역한글에 마 18:11, 막 9:44·46, 11:26, 15:28이 빠져 있다 (SBLGNT에도 없는 절)
@@ -782,6 +785,7 @@ PARTS = [
     {'file': '2pe-01-03', 'title': '베드로후서 1~3장', 'name': '베드로후서', 'book': 61, 'lang': 'gr', 'chs': range(1, 4), 'parse': parse_greek, 'src': '2Pe.txt'},
     {'file': '1jn-01-05', 'title': '요한일서 1~5장', 'name': '요한일서', 'book': 62, 'lang': 'gr', 'chs': range(1, 6), 'parse': parse_greek, 'src': '1Jn.txt'},
     {'file': '2jn-01', 'title': '요한이서 1장', 'name': '요한이서', 'book': 63, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '2Jn.txt'},
+    {'file': '3jn-01', 'title': '요한삼서 1장', 'name': '요한삼서', 'book': 64, 'lang': 'gr', 'chs': range(1, 2), 'parse': parse_greek, 'src': '3Jn.txt'},
 ]
 
 manifest = []
